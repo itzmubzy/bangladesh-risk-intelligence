@@ -3,44 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bangladesh Risk Intelligence: haor flash floods</title>
+<title>ধানের ঝুঁকি: পরীক্ষামূলক ডেমো</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1 data-bn="হাওর বন্যা গবেষণা" data-en="Haor flash-flood research">হাওর বন্যা গবেষণা</h1>
-  <button id="lang" type="button">English</button>
-</header>
-<p class="notice" data-bn="এটি একটি গবেষণা প্রকল্প। এটি কোনো সরকারি সতর্কবার্তা নয় এবং কোনো ঝুঁকির মাত্রা বা চাষের পরামর্শ দেয় না। বিএমডি ও বন্যা পূর্বাভাস কেন্দ্রের সতর্কবার্তা অনুসরণ করুন।" data-en="A research project. Not an official warning, and it gives no risk level or farming advice. Follow BMD and Flood Forecasting and Warning Centre warnings."></p>
-<main>
-  <section class="side">
-    <h2 data-bn="প্রশ্ন" data-en="The question"></h2>
-    <p data-bn="বৃষ্টির পূর্বাভাস দেখে কি হাওরের আকস্মিক বন্যা আগে থেকে জানানো যায়, যা কাটার আগের বোরো ধানকে ঝুঁকিতে ফেলে?" data-en="Can rainfall forecasts warn of haor flash floods that threaten Boro rice before harvest?"></p>
-    <h2 data-bn="এখন পর্যন্ত ফলাফল" data-en="Where it stands"></h2>
-    <p data-bn="পূর্বাভাসের নিয়মটি এখনো পরীক্ষা করা যায়নি: তারিখসহ বন্যা ও বন্যামুক্ত বছরের যথেষ্ট প্রমাণ পাওয়া যায়নি।" data-en="The warning rule cannot be tested yet: there is not enough proof of dated floods or flood-free years."></p>
-    <table id="gate"></table>
-    <h2 data-bn="৩ দিনের বৃষ্টির পূর্বাভাস (জেলার কেন্দ্র)" data-en="3-day rain forecast (district centre)"></h2>
-    <table id="rain"><tr><td>…</td></tr></table>
-    <small data-bn="শুধু পূর্বাভাস; বন্যার সতর্কতা নয়। উৎস: Open-Meteo (CC BY 4.0)।" data-en="Forecast only, not a flood warning. Source: Open-Meteo (CC BY 4.0)."></small>
-  </section>
-  <div id="map" aria-label="Map of the three study districts"></div>
+<noscript><p>পরীক্ষা না করা ডেমো, সরকারি সতর্কবার্তা নয়। এই পাতা দেখতে জাভাস্ক্রিপ্ট চালু করুন। আবহাওয়ার সতর্কবার্তার জন্য বিএমডি অনুসরণ করুন।</p></noscript>
+<div id="map" role="region"></div>
+<main id="panel">
+  <div class="bar">
+    <h1 id="title"></h1>
+    <button id="handle" type="button"></button>
+    <button id="lang" type="button"></button>
+  </div>
+  <div id="body"><p class="demo-warn">পরীক্ষা করা হয়নি এমন ডেমো। এটি সরকারি সতর্কবার্তা নয়। বিএমডি ও বন্যা পূর্বাভাস কেন্দ্রের সতর্কবার্তা অনুসরণ করুন।</p><p>পাতা লোড হচ্ছে… <span lang="en">Loading…</span></p></div>
 </main>
-<section>
-  <h2 data-bn="নথিভুক্ত বন্যা" data-en="Recorded floods"></h2>
-  <p data-bn="তারিখের পরিসীমা: এই সময়ের মধ্যে পানি ঢুকেছে। তালিকাটি অসম্পূর্ণ।" data-en="Each range is when the water arrived. The list is incomplete."></p>
-  <table id="events"></table>
-</section>
-<section>
-  <h2 data-bn="উপগ্রহ থেকে: ২০১০" data-en="From space: 2010"></h2>
-  <p data-bn="গাঢ় নীল অংশ পানি।" data-en="Dark blue is water."></p>
-  <div class="pair" id="images"></div>
-</section>
-<footer>
-  <a href="https://github.com/itzmubzy/bangladesh-risk-intelligence">GitHub</a> ·
-  Images: NASA Worldview (MODIS) · Boundaries: geoBoundaries (BBS/OCHA, CC BY 3.0 IGO)
-</footer>
+<div class="top">
+  <button id="keybtn" type="button" hidden></button>
+  <details id="demo">
+    <summary></summary>
+    <div>
+      <label><span></span><select id="sample"></select></label>
+      <label><span></span><select id="when"></select></label>
+    </div>
+  </details>
+</div>
+<div id="legend"></div>
+<div id="live" aria-live="polite" style="position:absolute;left:-9999px"></div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="rules.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

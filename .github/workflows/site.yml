@@ -19,6 +19,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m unittest discover -s study
+      - run: node --test tests/*.test.js
       - run: python study/build_site.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

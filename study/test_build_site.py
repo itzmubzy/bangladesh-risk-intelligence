@@ -14,6 +14,12 @@ class Build(unittest.TestCase):
         self.assertEqual(data["gate"]["passes"], False)
         self.assertNotIn("risk", json.dumps(data))  # untested rule: never publish a level
 
+    def test_every_district_on_the_map_has_names_and_upazilas(self):
+        shapes = json.loads((ROOT / "web/districts.geojson").read_text(encoding="utf-8"))
+        places = json.loads((ROOT / "web/places.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(f["properties"]["name"] for f in shapes["features"]), sorted(places))
+        self.assertTrue(all(p["bn"] and p["up"] for p in places.values()))
+
     def test_broken_evidence_stops_the_build(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

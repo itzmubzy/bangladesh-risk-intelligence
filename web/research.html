@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bangladesh Risk Intelligence: haor flash floods</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="research.css">
+</head>
+<body>
+<header>
+  <h1 data-bn="হাওর বন্যা গবেষণা" data-en="Haor flash-flood research">হাওর বন্যা গবেষণা</h1>
+  <a href="./" data-bn="ঝুঁকি মানচিত্রে ফিরুন" data-en="Back to the risk map">ঝুঁকি মানচিত্রে ফিরুন</a>
+  <button id="lang" type="button">English</button>
+</header>
+<p class="notice" data-bn="এটি একটি গবেষণা প্রকল্প। এটি কোনো সরকারি সতর্কবার্তা নয়। ঝুঁকি মানচিত্রটি পরীক্ষা না করা একটি ডেমো। বিএমডি ও বন্যা পূর্বাভাস কেন্দ্রের সতর্কবার্তা অনুসরণ করুন।" data-en="A research project. Not an official warning. The risk map is an untested demo. Follow BMD and Flood Forecasting and Warning Centre warnings.">এটি একটি গবেষণা প্রকল্প। এটি কোনো সরকারি সতর্কবার্তা নয়। ঝুঁকি মানচিত্রটি পরীক্ষা না করা একটি ডেমো। বিএমডি ও বন্যা পূর্বাভাস কেন্দ্রের সতর্কবার্তা অনুসরণ করুন।</p>
+<main>
+  <section class="side">
+    <h2 data-bn="প্রশ্ন" data-en="The question">প্রশ্ন</h2>
+    <p data-bn="বৃষ্টির পূর্বাভাস দেখে কি হাওরের আকস্মিক বন্যা আগে থেকে জানানো যায়, যা কাটার আগের বোরো ধানকে ঝুঁকিতে ফেলে?" data-en="Can rainfall forecasts warn of haor flash floods that threaten Boro rice before harvest?">বৃষ্টির পূর্বাভাস দেখে কি হাওরের আকস্মিক বন্যা আগে থেকে জানানো যায়, যা কাটার আগের বোরো ধানকে ঝুঁকিতে ফেলে?</p>
+    <h2 data-bn="এখন পর্যন্ত ফলাফল" data-en="Where it stands">এখন পর্যন্ত ফলাফল</h2>
+    <p data-bn="পূর্বাভাসের নিয়মটি এখনো পরীক্ষা করা যায়নি: তারিখসহ বন্যা ও বন্যামুক্ত বছরের যথেষ্ট প্রমাণ পাওয়া যায়নি।" data-en="The warning rule cannot be tested yet: there is not enough proof of dated floods or flood-free years.">পূর্বাভাসের নিয়মটি এখনো পরীক্ষা করা যায়নি: তারিখসহ বন্যা ও বন্যামুক্ত বছরের যথেষ্ট প্রমাণ পাওয়া যায়নি।</p>
+    <table id="gate"></table>
+    <h2 data-bn="৩ দিনের বৃষ্টির পূর্বাভাস (জেলার কেন্দ্র)" data-en="3-day rain forecast (district centre)">৩ দিনের বৃষ্টির পূর্বাভাস (জেলার কেন্দ্র)</h2>
+    <table id="rain"><tr><td>…</td></tr></table>
+    <small data-bn="শুধু পূর্বাভাস; বন্যার সতর্কতা নয়। উৎস: Open-Meteo (CC BY 4.0)।" data-en="Forecast only, not a flood warning. Source: Open-Meteo (CC BY 4.0).">শুধু পূর্বাভাস; বন্যার সতর্কতা নয়। উৎস: Open-Meteo (CC BY 4.0)।</small>
+  </section>
+  <div id="map" aria-label="Map of the three study districts"></div>
+</main>
+<section>
+  <h2 data-bn="নথিভুক্ত বন্যা" data-en="Recorded floods">নথিভুক্ত বন্যা</h2>
+  <p data-bn="তারিখের পরিসীমা: এই সময়ের মধ্যে পানি ঢুকেছে। তালিকাটি অসম্পূর্ণ।" data-en="Each range is when the water arrived. The list is incomplete.">তারিখের পরিসীমা: এই সময়ের মধ্যে পানি ঢুকেছে। তালিকাটি অসম্পূর্ণ।</p>
+  <table id="events"></table>
+</section>
+<section>
+  <h2 data-bn="উপগ্রহ থেকে: ২০১০" data-en="From space: 2010">উপগ্রহ থেকে: ২০১০</h2>
+  <p data-bn="গাঢ় নীল অংশ পানি।" data-en="Dark blue is water.">গাঢ় নীল অংশ পানি।</p>
+  <div class="pair" id="images"></div>
+</section>
+<footer>
+  <a href="https://github.com/itzmubzy/bangladesh-risk-intelligence">GitHub</a> ·
+  Images: NASA Worldview (MODIS) · Boundaries: geoBoundaries (BBS/OCHA, CC BY 3.0 IGO)
+</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="research.js"></script>
+</body>
+</html>
