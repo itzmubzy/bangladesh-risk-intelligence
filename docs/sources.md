@@ -40,8 +40,8 @@ type: satellite
 title: NASA Worldview MODIS imagery
 url: https://worldview.earthdata.nasa.gov/
 accessed: 2026-12-22
-covers: start year not confirmed
-notes: Visual check of single days. Page did not render for the fetcher.
+covers: 2010 and 2014 checked; full range not confirmed
+notes: Daily images fetched without login from the snapshot service (https://wvs.earthdata.nasa.gov/api/v1/snapshot), layer MODIS_Terra/Aqua_CorrectedReflectance_Bands721, box 24.0-25.3 N, 90.5-92.1 E. Read by eye at about 400 m per pixel; small or cloud-covered flooding can be missed.
 
 ## S006
 type: report
@@ -212,3 +212,11 @@ covers: 2021
 notes: Downloaded and text extracted. Has water levels and narrative for the Meghna basin, which includes the haors. Licence not stated; cite, do not redistribute.
 
 Annual reports for 2000-2009 and 2022-2026 were not found at the same address pattern.
+
+## S015
+type: news
+title: The Daily Star, "Hill water from across border floods Sunamganj boro fields"
+url: https://www.thedailystar.net/news-detail-179011
+accessed: 2026-12-22
+covers: published 24 March 2011; refers back to 2010
+notes: Says most Sunamganj haor crop fields went under water from 25 March to 20 April 2010. Secondhand, a year later, and not confirmed by the 27 March 2010 satellite view, so not used to narrow an onset.
