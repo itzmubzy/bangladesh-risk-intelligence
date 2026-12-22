@@ -87,6 +87,10 @@ function openingDay(byDistrict) {
   return 0;
 }
 
+// Forgiving district search: composed or decomposed Bangla letters, common spelling slips, old English names (the key).
+const searchKey = (text) => text.normalize("NFC").toLowerCase().replace(/ণ/g, "ন").replace(/ী/g, "ি").replace(/ূ/g, "ু").replace(/[\s'’.-]/g, "");
+const matchDistrict = (key, place, query) => [key, place.en, place.bn].some((name) => searchKey(name).includes(searchKey(query)));
+
 // US AQI bands above "high" that need stronger advice.
 function airTier(values) {
   const peak = Math.max(0, ...(values || []).filter((v) => typeof v === "number"));
@@ -100,4 +104,4 @@ function mergeSaved(saved, district, lang) {
   return next;
 }
 
-if (typeof module !== "undefined") module.exports = { HAOR, HZ, levelOf, dayLevels, verdict, headline, valuesFor, unsafeDay, addAir, parseForecast, openingHazard, openingDay, airTier, mergeSaved };
+if (typeof module !== "undefined") module.exports = { HAOR, HZ, levelOf, dayLevels, verdict, headline, valuesFor, unsafeDay, addAir, parseForecast, openingHazard, openingDay, airTier, mergeSaved, matchDistrict };

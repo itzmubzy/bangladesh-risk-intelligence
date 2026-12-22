@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { levelOf, dayLevels, verdict, headline, parseForecast, unsafeDay, addAir, openingHazard, openingDay, airTier, mergeSaved } = require("../web/rules.js");
+const { levelOf, dayLevels, verdict, headline, parseForecast, unsafeDay, addAir, openingHazard, openingDay, airTier, mergeSaved, matchDistrict } = require("../web/rules.js");
 
 const APRIL = ["2026-04-10", "2026-04-11", "2026-04-12"];
 
@@ -106,4 +106,15 @@ test("the page opens on the day the danger is", () => {
   assert.strictEqual(openingDay([["low", "low", "low"], ["medium", "high", "low"]]), 1);
   assert.strictEqual(openingDay([["low", "low", "medium"]]), 2);
   assert.strictEqual(openingDay([["low", "nodata", "low"]]), 0);
+});
+
+test("district search forgives spelling and old English names", () => {
+  const found = (key, en, bn, q) => matchDistrict(key, { en, bn }, q);
+  assert.ok(found("Bogra", "Bogura", "বগুড়া", "বগু\u09a1\u09bcা"));
+  assert.ok(found("Bogra", "Bogura", "বগু\u09dcা", "বগুড়া"));
+  assert.ok(found("Netrakona", "Netrakona", "নেত্রকোণা", "নেত্রকোনা"));
+  assert.ok(found("Comilla", "Cumilla", "কুমিল্লা", "comilla"));
+  assert.ok(found("Cox's Bazar", "Cox's Bazar", "কক্সবাজার", " coxs bazar "));
+  assert.ok(found("Dhaka", "Dhaka", "ঢাকা", ""));
+  assert.ok(!found("Dhaka", "Dhaka", "ঢাকা", "bogra"));
 });

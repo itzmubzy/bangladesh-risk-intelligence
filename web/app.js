@@ -18,7 +18,7 @@ const T={
  listen:['শুনুন','Listen'], again:['আবার শুরু','Start over'], novoice:['এই ফোনে বাংলা কণ্ঠ নেই।','This device has no voice for this language.'],
  map:['বাংলাদেশের ৬৪ জেলার মানচিত্র','Map of the 64 districts of Bangladesh'], sample:['নমুনা','sample'], research:['গবেষণা ও বন্যার রেকর্ড','Research and flood records']
 };
-const HN={flood:['হাওর বন্যা','Haor flood'],rain:['ভারী বৃষ্টি','Heavy rain'],wind:['উচ্চ বাতাস','High wind'],air:['বায়ু দূষণ','Air pollution'],heat:['তীব্র গরম','Heat stress']};
+const HN={flood:['হাওর বন্যা','Haor flood'],rain:['ভারী বৃষ্টি','Heavy rain'],wind:['ঝোড়ো হাওয়া','High wind'],air:['বায়ু দূষণ','Air pollution'],heat:['তীব্র গরম','Heat stress']};
 const LV={high:['বেশি ঝুঁকি','High risk'],medium:['মাঝারি ঝুঁকি','Medium risk'],low:['কম ঝুঁকি','Low risk'],nodata:['তথ্য নেই','No data'],offseason:['মৌসুম নয়','Not in season'],notapplicable:['আওতার বাইরে','Not covered']};
 const SHORT={high:['বেশি','High'],medium:['মাঝারি','Medium'],low:['কম','Low'],nodata:['তথ্য নেই','No data'],offseason:['মৌসুম নয়','Off season'],notapplicable:['আওতার বাইরে','Not covered']};
 const ST={seedling:['চারা','Seedling','ছোট চারা','young plants'],tillering:['কুশি','Tillering','গোছা বাড়ছে','shoots spreading'],flowering:['ফুল','Flowering','শীষে ফুল','heads in flower'],mature:['পাকা','Mature','৮০% পেকেছে','80% ripe']};
@@ -231,7 +231,7 @@ function view(){
   if(S.step===0){
     const by={}; Object.keys(INFO).forEach(k=>(by[INFO[k].div]??=[]).push(k));
     const EN={'চট্টগ্রাম':'Chattogram','রাজশাহী':'Rajshahi','খুলনা':'Khulna','বরিশাল':'Barishal','সিলেট':'Sylhet','ঢাকা':'Dhaka','রংপুর':'Rangpur','ময়মনসিংহ':'Mymensingh'};
-    return steps+q(T.qd,t(T.hd))+`<input id="find" type="search" autocomplete="off" placeholder="${t(['জেলার নাম লিখুন','Type a district name'])}" aria-label="${t(['জেলা খুঁজুন','Find a district'])}">`+Object.entries(by).map(([v,ks])=>`<h3>${i?EN[v]:v} ${t(['বিভাগ','division'])}</h3><div class="grid">`+ks.sort((a,b)=>dn(a).localeCompare(dn(b),i?'en':'bn')).map(k=>`<button data-d="${k}">${dn(k)}</button>`).join('')+`</div>`).join('');
+    return steps+q(T.qd,t(T.hd))+`<input id="find" type="search" autocomplete="off" placeholder="${t(['জেলার নাম লিখুন','Type a district name'])}" aria-label="${t(['জেলা খুঁজুন','Find a district'])}">`+Object.entries(by).map(([v,ks])=>`<h3>${i?EN[v]:v} ${t(['বিভাগ','division'])}</h3><div class="grid">`+ks.sort((a,b)=>dn(a).localeCompare(dn(b),i?'en':'bn')).map(k=>`<button data-d="${k}">${dn(k)}</button>`).join('')+`</div>`).join('')+`<p id="none" hidden>${t(['কোনো জেলা মেলেনি।','No district matches.'])}</p>`;
   }
   if(S.step===1) return steps+q(T.qu,`${t(T.hu)} ${dn(S.d)}। ${t(['ফলাফল পুরো জেলার জন্য।','Results are for the whole district.'])}`)+`<div class="grid">`+INFO[S.d].up.map((u,k)=>`<button data-u="${k}">${u[i]}</button>`).join('')+`</div>`;
   if(S.step===2) return steps+q(T.qs,t(T.hs))+`<div class="grid">`+Object.entries(ST).map(([k,v])=>`<button class="stage" data-s="${k}">${plant(k)}<b>${v[i]}</b><small>${v[2+i]}</small></button>`).join('')+`</div>`;
@@ -305,8 +305,9 @@ $('#body').addEventListener('click',e=>{
 });
 $('#body').addEventListener('input',e=>{
   if(e.target.id!=='find') return;
-  const q=e.target.value.trim().toLowerCase();
-  document.querySelectorAll('#body [data-d]').forEach(b=>{const p=INFO[b.dataset.d]; b.hidden=!(p.bn.includes(q)||p.en.toLowerCase().includes(q));});
+  const q=e.target.value.trim();
+  document.querySelectorAll('#body [data-d]').forEach(b=>{const p=INFO[b.dataset.d]; b.hidden=!matchDistrict(b.dataset.d,p,q);});
+  $('#none').hidden=[...document.querySelectorAll('#body [data-d]')].some(b=>!b.hidden);
   document.querySelectorAll('#body h3').forEach(h=>h.hidden=![...h.nextElementSibling.children].some(b=>!b.hidden));
 });
 $('#lang').onclick=()=>{S.lang^=1;render();};
@@ -324,9 +325,9 @@ async function refresh(){
   busy=true; failed=false; live=null;
   const held=$('#body').contains(document.activeElement);
   try{
-    live=await loadForecast(GEO.features.map(f=>f.properties.name)); fetched=new Date();
+    live=await loadForecast(Object.keys(INFO)); fetched=new Date();
     render();
-    const air=loadAir(live,GEO.features.map(f=>f.properties.name));
+    const air=loadAir(live,Object.keys(INFO));
     run=await getJSON('https://api.open-meteo.com/data/ncep_gfs013/static/meta.json').then(m=>new Date(m.last_run_initialisation_time*1000)).catch(()=>null);
     render(); await air;
   }catch(e){console.error(e);failed=true;}
@@ -336,13 +337,14 @@ async function refresh(){
 }
 (async function start(){
   try{
-    [INFO,GEO]=await Promise.all([getJSON('places.json'),getJSON('districts.geojson')]);
-    makeMap();
+    INFO=await getJSON('places.json');
   }catch(e){
     console.error(e);
     $('#body').innerHTML='<p class="err" role="alert">পাতার তথ্য আনা যায়নি। আবার চেষ্টা করুন। সরকারি সতর্কবার্তার জন্য বিএমডি অনুসরণ করুন।<br>The page data could not be loaded. Please reload, and follow BMD warnings.</p>';
     return;
   }
+  // without the map library or its shapes, the lists still work
+  try{GEO=await getJSON('districts.geojson'); makeMap();}catch(e){console.error(e);}
   if(INFO[saved.d]){S.d=saved.d;S.step=1;
     if(ST[saved.s]) S.s=saved.s;
     if(INFO[S.d].up[saved.u]){S.u=saved.u;S.step=S.s?3:2;}}
