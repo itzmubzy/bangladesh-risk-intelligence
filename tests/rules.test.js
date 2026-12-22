@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { levelOf, dayLevels, verdict, headline, parseForecast, unsafeDay } = require("../web/rules.js");
+const { levelOf, dayLevels, verdict, headline, parseForecast, unsafeDay, addAir } = require("../web/rules.js");
 
 const APRIL = ["2026-04-10", "2026-04-11", "2026-04-12"];
 
@@ -32,8 +32,8 @@ test("verdict takes the worst day and says which", () => {
 
 test("headline hazard prefers danger, then missing data", () => {
   const v = (level) => ({ level, day: -1 });
-  assert.strictEqual(headline({ flood: v("offseason"), rain: v("low"), wind: v("nodata"), heat: v("low") }), "wind");
-  assert.strictEqual(headline({ flood: v("medium"), rain: v("low"), wind: v("low"), heat: v("high") }), "heat");
+  assert.strictEqual(headline({ flood: v("offseason"), rain: v("low"), wind: v("nodata"), heat: v("low"), air: v("low") }), "wind");
+  assert.strictEqual(headline({ flood: v("medium"), rain: v("low"), wind: v("low"), heat: v("high"), air: v("high") }), "heat");
 });
 
 test("forecast is matched to districts, short answers are rejected", () => {
@@ -50,4 +50,18 @@ test("first day when rain or wind makes the field unsafe", () => {
   assert.strictEqual(unsafeDay(w([0, 0, 0], [20, 45, 70]), APRIL, "Dhaka"), 1);
   assert.strictEqual(unsafeDay(w([0, 0, 43], [39, 0, 0]), APRIL, "Dhaka"), -1);
   assert.strictEqual(unsafeDay(null, APRIL, "Dhaka"), -1);
+});
+
+test("air quality limits", () => {
+  for (const [value, want] of [[100, "low"], [101, "medium"], [150, "medium"], [151, "high"], [null, "nodata"]])
+    assert.strictEqual(levelOf("air", value, "2026-12-22", "Dhaka"), want, `${value}`);
+});
+
+test("hourly air values become a daily peak, and thin days stay unknown", () => {
+  const time = [], us_aqi = [];
+  APRIL.forEach((day, d) => { for (let h = 0; h < 24; h++) { time.push(`${day}T${String(h).padStart(2, "0")}:00`); us_aqi.push(d === 2 && h > 10 ? null : 50 + h + d * 100); } });
+  const forecast = { days: APRIL, by: { Dhaka: {}, Bogura: {} } };
+  addAir(forecast, [{ hourly: { time, us_aqi } }, { hourly: { time, us_aqi } }], ["Dhaka", "Bogura"]);
+  assert.deepStrictEqual(forecast.by.Dhaka.air, [73, 173, null]);
+  assert.throws(() => addAir(forecast, [{}], ["Dhaka", "Bogura"]));
 });

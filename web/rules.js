@@ -1,7 +1,7 @@
 // Demo rules, untested against real events. Shared by the page and tests/rules.test.js.
 const HAOR = ["Sunamganj", "Netrakona", "Habiganj"];
-const HZ = ["flood", "rain", "wind", "heat"]; // also the tie order for the headline hazard
-const LIMITS = { flood: [89, 44], rain: [89, 44], heat: [35, 33], wind: [62, 40] }; // [high, medium]
+const HZ = ["flood", "rain", "wind", "heat", "air"]; // also the tie order for the headline hazard
+const LIMITS = { flood: [89, 44], rain: [89, 44], heat: [35, 33], wind: [62, 40], air: [151, 101] }; // [high, medium]
 
 function levelOf(hz, value, date, district) {
   if (hz === "flood") {
@@ -43,6 +43,18 @@ function unsafeDay(weather, dates, district) {
   return dates.findIndex((_, i) => [rain[i], wind[i]].some((l) => l === "medium" || l === "high"));
 }
 
+// Daily peak of the hourly US AQI. A day with under 18 hours is unknown, not clean.
+function addAir(forecast, result, names) {
+  if (!Array.isArray(result) || result.length !== names.length) throw new Error("unexpected air forecast");
+  names.forEach((name, i) => {
+    const { time, us_aqi } = result[i].hourly;
+    forecast.by[name].air = forecast.days.map((day) => {
+      const values = us_aqi.filter((v, k) => time[k].startsWith(day) && typeof v === "number");
+      return values.length >= 18 ? Math.max(...values) : null;
+    });
+  });
+}
+
 function parseForecast(result, names) {
   if (!Array.isArray(result) || result.length !== names.length) throw new Error("unexpected forecast");
   const by = {};
@@ -53,4 +65,4 @@ function parseForecast(result, names) {
   return { days: result[0].daily.time, by };
 }
 
-if (typeof module !== "undefined") module.exports = { HAOR, HZ, levelOf, dayLevels, verdict, headline, valuesFor, unsafeDay, parseForecast };
+if (typeof module !== "undefined") module.exports = { HAOR, HZ, levelOf, dayLevels, verdict, headline, valuesFor, unsafeDay, addAir, parseForecast };
