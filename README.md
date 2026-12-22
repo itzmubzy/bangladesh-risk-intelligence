@@ -37,6 +37,10 @@ python study/build_site.py _site       # build the website
 python -m http.server -d _site         # view it at http://localhost:8000
 ```
 
+## Forecast archive
+
+Every morning [a scheduled workflow](.github/workflows/archive.yml) saves that day's 3-day forecast for all 64 districts to the [`forecast-archive`](../../tree/forecast-archive/forecasts) branch, one file per day, never overwritten. These can later be compared with the rain that actually fell.
+
 Only the satellite screening needs a package: `pip install -r requirements.txt`.
 
 ## Credits

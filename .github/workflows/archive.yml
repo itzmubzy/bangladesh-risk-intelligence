@@ -1,0 +1,39 @@
+name: forecast archive
+on:
+  schedule:
+    - cron: "17 1 * * *" # 07:17 in Dhaka
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [study/archive.py, .github/workflows/archive.yml]
+permissions:
+  contents: write
+concurrency:
+  group: forecast-archive
+  cancel-in-progress: false
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Open the archive branch
+        run: |
+          if git ls-remote --exit-code origin forecast-archive; then
+            git fetch origin forecast-archive
+            git worktree add -B forecast-archive archive FETCH_HEAD
+          else
+            git worktree add --orphan -b forecast-archive archive
+          fi
+      - run: python study/archive.py archive
+      - name: Commit and push
+        working-directory: archive
+        run: |
+          git add forecasts
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: forecast $(date -u +%F)"
+          git push origin forecast-archive

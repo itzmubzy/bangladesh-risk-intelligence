@@ -309,11 +309,10 @@ async function getJSON(url){
 // one request for all district centres
 async function forecast(){
   const names=GEO.features.map(f=>f.properties.name);
-  // the box centre of these two falls outside the district, so use an interior point
-  const INSIDE={"Jamalpur":{"lat":25.0,"lng":89.777},"Lalmonirhat":{"lat":26.122,"lng":89.164}};
-  const at=names.map(k=>INSIDE[k]||layers[k].getBounds().getCenter());
+  const points=await getJSON('points.json'); // same points as the daily archive
+  const at=names.map(k=>points[k]);
   const url='https://api.open-meteo.com/v1/forecast?models=gfs_seamless&daily=precipitation_sum,temperature_2m_max,wind_gusts_10m_max&forecast_days=3&timezone=Asia%2FDhaka'
-    +`&latitude=${at.map(p=>p.lat.toFixed(2))}&longitude=${at.map(p=>p.lng.toFixed(2))}`;
+    +`&latitude=${at.map(p=>p[0])}&longitude=${at.map(p=>p[1])}`;
   return parseForecast(await getJSON(url),names);
 }
 let busy=false;
