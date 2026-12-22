@@ -1,6 +1,6 @@
 import tempfile, unittest
 from pathlib import Path
-from evidence import load, validate, DISTRICTS, YEARS
+from evidence import load, validate, gate, DISTRICTS, YEARS
 
 SOURCES = {"S001": "satellite", "S002": "news"}
 
@@ -71,6 +71,42 @@ class Validate(unittest.TestCase):
         other = event(event_id="F002", earliest_onset="2019-04-01", latest_onset="2019-04-02")
         rows = seasons(Sunamganj_2017=FLOOD, Sunamganj_2019=FLOOD)
         self.assertIn("regional_id", self.errors([event(), other], rows))
+
+class Gate(unittest.TestCase):
+    def test_three_districts_count_once(self):
+        events = [event(event_id=f"F00{i}", district=d) for i, d in enumerate(DISTRICTS, 1)]
+        self.assertEqual(gate(events, seasons())["test_floods"], 1)
+
+    def test_no_boro_water_does_not_count(self):
+        self.assertEqual(gate([event(boro_inundation="unknown")], seasons())["test_floods"], 0)
+
+    def test_wide_onset_and_waterlogging_do_not_count(self):
+        wide = event(earliest_onset="2017-03-15", latest_onset="2017-04-20")
+        self.assertEqual(gate([wide], seasons())["test_floods"], 0)
+        self.assertEqual(gate([event(cause="waterlogging")], seasons())["test_floods"], 0)
+
+    def test_test_periods_are_split(self):
+        result = gate([event()], seasons())
+        self.assertEqual((result["main_test_floods"], result["transfer_floods"]), (1, 0))
+
+    def test_reliable_needs_narrow_range_and_confidence(self):
+        self.assertEqual(gate([event()], seasons())["reliable_onsets"], 1)
+        self.assertEqual(gate([event(confidence="low")], seasons())["reliable_onsets"], 0)
+        self.assertEqual(gate([event(latest_onset="2017-04-02")], seasons())["reliable_onsets"], 0)
+
+    def test_dry_year_needs_all_districts(self):
+        self.assertEqual(gate([], seasons(Sunamganj_2001=DRY))["tuning_dry"], 0)
+        all_three = seasons(**{f"{d}_2001": DRY for d in DISTRICTS})
+        self.assertEqual(gate([], all_three)["tuning_dry"], 1)
+
+    def test_pass_boundary(self):
+        def flood(year, n):
+            return event(event_id=f"F{n}", regional_id=f"R{n}",
+                         earliest_onset=f"{year}-04-01", latest_onset=f"{year}-04-02")
+        events = [flood(y, i) for i, y in enumerate([2000, 2002, 2004, 2006, 2010, 2015, 2016, 2017, 2019, 2022])]
+        rows = seasons(**{f"{d}_{y}": DRY for d in DISTRICTS for y in (2001, 2003, 2005, 2007, 2008)})
+        self.assertTrue(gate(events, rows)["passes"])
+        self.assertFalse(gate(events[:-1], rows)["passes"])
 
 class Load(unittest.TestCase):
     def test_reads_source_types(self):

@@ -129,8 +129,38 @@ def validate(events, seasons, sources):
     return errors
 
 
+def gate(events, seasons):
+    """Counts that decide whether skill scores are possible."""
+    onsets = {}
+    for e in filter(is_flood, events):
+        early, late = day(e["earliest_onset"]), day(e["latest_onset"])
+        onsets.setdefault(e["regional_id"], []).append((early, (late - early).days, e["confidence"]))
+    counted = [rows for rows in onsets.values() if min(width for _, width, _ in rows) <= 7]
+    years = [min(early for early, _, _ in rows).year for rows in counted]
+
+    def floods(first, last):
+        return sum(first <= y <= last for y in years)
+
+    dry = {(r["district"], int(r["year"])) for r in seasons if r["status"] == "no_flood"}
+    result = {
+        "tuning_floods": floods(2000, 2014),
+        "tuning_dry": sum(all((d, y) in dry for d in DISTRICTS) for y in range(2000, 2015)),
+        "test_floods": floods(2015, 2026),
+        "main_test_floods": floods(2015, 2019),
+        "transfer_floods": floods(2021, 2026),
+        "boro_floods": len(counted),
+        "reliable_onsets": sum(any(width <= 3 and sure != "low" for _, width, sure in rows) for rows in counted),
+        "years_lacking": sorted({int(r["year"]) for r in seasons if r["status"] == "unknown"}),
+    }
+    result["passes"] = min(result["tuning_floods"], result["tuning_dry"], result["test_floods"]) >= 5
+    return result
+
+
 if __name__ == "__main__":
     found = load(Path(__file__).resolve().parent.parent)
     problems = validate(*found)
     print("\n".join(problems) or "OK")
+    if not problems:
+        for name, value in gate(found[0], found[1]).items():
+            print(f"{name}: {value}")
     sys.exit(bool(problems))
