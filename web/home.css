@@ -36,7 +36,7 @@ header p{margin:0;color:var(--soft)}
 #detail{margin:16px 0}
 #detail h2{margin:0 0 10px}
 .four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.hz{border:1px solid var(--line);border-top:10px solid var(--c);border-radius:14px;padding:10px 12px}
+.hz{border:3px solid var(--c);border-radius:14px;padding:10px 12px}
 .hz h4{margin:0;font-size:18px}
 .tag{display:inline-block;background:var(--c);color:var(--on);border-radius:8px;padding:0 10px;font-weight:700}
 .days{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0;text-align:center;font-size:14px}
