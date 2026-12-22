@@ -16,6 +16,7 @@ Fixed before any evidence is compiled.
 
 - `earliest_onset` is the day after the last evidence of dry land; `latest_onset` is the first day water is shown.
 - With no dry observation, set `earliest_onset` to 15 March of that year and `confidence` to `low`. Never narrow a range without evidence.
+- Compare the **same place** before and after. A clear view of a spot counts as dry evidence for that spot even if the rest of the image is cloudy; flooding may have started earlier elsewhere under cloud.
 - Satellite evidence of a flood: **new** water over cropland compared with an earlier image of the same season. Permanent haor water and irrigated fields are not floods.
 
 ## Flood-free seasons
@@ -39,4 +40,4 @@ Sort by `earliest_onset`; a flood starting within 7 days of the previous one sha
 
 ## Disclosure
 
-During design, Open-Meteo rainfall totals for Sunamganj and Cherrapunji (25 March to 15 May, 2024–2026) and news of a forecast-based flood warning for April 2026 were seen. No threshold was set from them.
+During design, Open-Meteo rainfall totals for Sunamganj and Cherrapunji (25 March to 15 May, 2024–2026) and news of a forecast-based flood warning for April 2026 were seen. No threshold was set from them. While searching sources, some 2010 rainfall figures from an FFWC annual report also appeared on screen; they were not used to date any onset.

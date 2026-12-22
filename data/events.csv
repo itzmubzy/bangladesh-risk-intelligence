@@ -1,4 +1,4 @@
 event_id,regional_id,district,earliest_onset,latest_onset,end_date,boro_inundation,cause,confidence,sources
-F001,R001,Sunamganj,2010-03-23,2010-04-05,,yes,flash_flood,medium,S005;S110;S015
-F002,R001,Habiganj,2010-03-23,2010-04-30,,yes,flash_flood,medium,S005;S110
-F003,R001,Netrokona,2010-03-23,2010-04-08,,unknown,unknown,low,S005
+F001,R001,Sunamganj,2010-04-01,2010-04-05,,yes,flash_flood,medium,S005;S016;S110
+F002,R002,Habiganj,2010-04-22,2010-04-25,,yes,flash_flood,medium,S005;S016;S110
+F003,R001,Netrokona,2010-04-01,2010-04-08,,unknown,unknown,low,S005

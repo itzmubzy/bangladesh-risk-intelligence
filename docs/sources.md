@@ -220,3 +220,11 @@ url: https://www.thedailystar.net/news-detail-179011
 accessed: 2026-12-22
 covers: published 24 March 2011; refers back to 2010
 notes: Says most Sunamganj haor crop fields went under water from 25 March to 20 April 2010. Secondhand, a year later, and not confirmed by the 27 March 2010 satellite view, so not used to narrow an onset.
+
+## S016
+type: report
+title: Ministry of Water Resources planning document on the haor region (PDF, 164 pages)
+url: https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-mowr/2024/12/5c963b6ee2084fb0870cf37be546e594.pdf
+accessed: 2026-12-22
+covers: names early flash floods in 2004, 2010, 2017 and 2022
+notes: Section on the haor area, citing FFWC-BWDB data: 15 April 2004; 4 and 24 April 2010; last week of March 2017; 4 and 16 April 2022. Haor-wide, not by district.
