@@ -1,12 +1,12 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { levelOf, dayLevels, verdict, headline, parseForecast, unsafeDay, addAir } = require("../web/rules.js");
+const { levelOf, dayLevels, verdict, headline, parseForecast, unsafeDay, addAir, openingHazard, airTier, mergeSaved } = require("../web/rules.js");
 
 const APRIL = ["2026-04-10", "2026-04-11", "2026-04-12"];
 
 test("thresholds", () => {
   for (const [hz, value, want] of [["rain", 43.9, "low"], ["rain", 44, "medium"], ["rain", 89, "high"],
-    ["heat", 32.9, "low"], ["heat", 33, "medium"], ["heat", 35, "high"],
+    ["heat", 36.9, "low"], ["heat", 37, "medium"], ["heat", 40, "high"],
     ["wind", 39.9, "low"], ["wind", 40, "medium"], ["wind", 62, "high"]])
     assert.strictEqual(levelOf(hz, value, "2026-04-01", "Dhaka"), want, `${hz} ${value}`);
 });
@@ -37,7 +37,7 @@ test("headline hazard prefers danger, then missing data", () => {
 });
 
 test("forecast is matched to districts, short answers are rejected", () => {
-  const one = { daily: { time: APRIL, precipitation_sum: [1, 2, 3], temperature_2m_max: [30, 31, 32], wind_gusts_10m_max: [9, 8, 7] } };
+  const one = { daily: { time: APRIL, precipitation_sum: [1, 2, 3], apparent_temperature_max: [30, 31, 32], wind_gusts_10m_max: [9, 8, 7] } };
   const got = parseForecast([one, one], ["Dhaka", "Bogura"]);
   assert.deepStrictEqual(got.days, APRIL);
   assert.deepStrictEqual(got.by.Bogura, { rain: [1, 2, 3], heat: [30, 31, 32], wind: [9, 8, 7] });
@@ -64,4 +64,30 @@ test("hourly air values become a daily peak, and thin days stay unknown", () => 
   addAir(forecast, [{ hourly: { time, us_aqi } }, { hourly: { time, us_aqi } }], ["Dhaka", "Bogura"]);
   assert.deepStrictEqual(forecast.by.Dhaka.air, [73, 173, null]);
   assert.throws(() => addAir(forecast, [{}], ["Dhaka", "Bogura"]));
+});
+
+test("the page opens on dangerous weather before dirty air, looking at all three days", () => {
+  const all = (level) => ({ rain: [level], wind: [level], heat: [level], flood: [level], air: [level] });
+  const calm = all(["low", "low", "low"]);
+  const open = (changes, extra = {}) => openingHazard((hz) => [...(changes[hz] || calm[hz][0]), ...(extra[hz] || calm[hz][0])]);
+  const high = ["high", "high", "high"];
+  assert.strictEqual(open({ air: high }, { wind: ["low", "high", "low"] }), "wind");
+  assert.strictEqual(open({ air: high, rain: ["low", "low", "high"] }), "rain");
+  assert.strictEqual(open({ air: high, rain: ["medium", "low", "low"] }), "air");
+  assert.strictEqual(open({ heat: ["medium", "low", "low"] }), "heat");
+  assert.strictEqual(open({}), "rain");
+});
+
+test("very bad air gets stronger advice tiers", () => {
+  assert.strictEqual(airTier([100, 200, null]), 0);
+  assert.strictEqual(airTier([150, 201, 90]), 201);
+  assert.strictEqual(airTier([301, 210, 90]), 301);
+  assert.strictEqual(airTier(undefined), 0);
+});
+
+test("handing over to the farmer view keeps the saved upazila and rice stage", () => {
+  const saved = { d: "Bogura", u: 3, s: "mature", lang: "bn" };
+  assert.deepStrictEqual(mergeSaved(saved, "Bogura", "en"), { d: "Bogura", u: 3, s: "mature", lang: "en" });
+  assert.deepStrictEqual(mergeSaved(saved, "Dhaka", "bn"), { d: "Dhaka", u: null, s: "mature", lang: "bn" });
+  assert.deepStrictEqual(mergeSaved(saved, null, "en"), { d: "Bogura", u: 3, s: "mature", lang: "en" });
 });

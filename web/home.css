@@ -51,3 +51,10 @@ footer{color:var(--soft);font-size:15px;padding:8px 0 24px}
 @media(max-width:1100px) and (min-width:901px){.four{grid-template-columns:repeat(3,1fr)}}
 .four{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 @media(max-width:900px){.four{grid-template-columns:1fr}}
+#find{margin-bottom:12px}
+.also{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:14px;border:2px solid var(--high);border-radius:12px;padding:8px 14px;background:var(--card)}
+.also[hidden]{display:none}
+@media(max-width:900px){.main.searching .mapbox{order:0}}
+.status{flex-wrap:wrap;justify-content:center;border-radius:16px}
+#count{font-size:14px;line-height:1.35;max-width:190px}
+#count b{font-size:28px}

@@ -1,7 +1,7 @@
 // Demo rules, untested against real events. Shared by the page and tests/rules.test.js.
 const HAOR = ["Sunamganj", "Netrakona", "Habiganj"];
 const HZ = ["flood", "rain", "wind", "heat", "air"]; // also the tie order for the headline hazard
-const LIMITS = { flood: [89, 44], rain: [89, 44], heat: [35, 33], wind: [62, 40], air: [151, 101] }; // [high, medium]
+const LIMITS = { flood: [89, 44], rain: [89, 44], heat: [40, 37], wind: [62, 40], air: [151, 101] }; // [high, medium]
 
 function levelOf(hz, value, date, district) {
   if (hz === "flood") {
@@ -60,9 +60,32 @@ function parseForecast(result, names) {
   const by = {};
   names.forEach((name, i) => {
     const d = result[i].daily;
-    by[name] = { rain: d.precipitation_sum, heat: d.temperature_2m_max, wind: d.wind_gusts_10m_max };
+    by[name] = { rain: d.precipitation_sum, heat: d.apparent_temperature_max, wind: d.wind_gusts_10m_max };
   });
   return { days: result[0].daily.time, by };
 }
 
-if (typeof module !== "undefined") module.exports = { HAOR, HZ, levelOf, dayLevels, verdict, headline, valuesFor, unsafeDay, addAir, parseForecast };
+// Which hazard the home page opens on: dangerous weather on any day comes before dirty air.
+function openingHazard(levelsOf) {
+  const weather = ["wind", "flood", "rain", "heat"];
+  for (const [level, hazards] of [["high", weather], ["high", ["air"]], ["medium", weather], ["medium", ["air"]]]) {
+    const hz = hazards.find((h) => levelsOf(h).includes(level));
+    if (hz) return hz;
+  }
+  return "rain";
+}
+
+// US AQI bands above "high" that need stronger advice.
+function airTier(values) {
+  const peak = Math.max(0, ...(values || []).filter((v) => typeof v === "number"));
+  return peak >= 301 ? 301 : peak >= 201 ? 201 : 0;
+}
+
+// The choices shared with the farmer view. A new district drops the upazila, never the rice stage.
+function mergeSaved(saved, district, lang) {
+  const next = { ...saved, lang };
+  if (district && district !== saved.d) Object.assign(next, { d: district, u: null });
+  return next;
+}
+
+if (typeof module !== "undefined") module.exports = { HAOR, HZ, levelOf, dayLevels, verdict, headline, valuesFor, unsafeDay, addAir, parseForecast, openingHazard, airTier, mergeSaved };

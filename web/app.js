@@ -18,7 +18,7 @@ const T={
  listen:['শুনুন','Listen'], again:['আবার শুরু','Start over'], novoice:['এই ফোনে বাংলা কণ্ঠ নেই।','This device has no voice for this language.'],
  map:['বাংলাদেশের ৬৪ জেলার মানচিত্র','Map of the 64 districts of Bangladesh'], sample:['নমুনা','sample'], research:['গবেষণা ও বন্যার রেকর্ড','Research and flood records']
 };
-const HN={flood:['হাওর বন্যা','Haor flood'],rain:['ভারী বৃষ্টি','Heavy rain'],wind:['উচ্চ বাতাস','High wind'],air:['বায়ু দূষণ','Air quality'],heat:['তীব্র গরম','Heat stress']};
+const HN={flood:['হাওর বন্যা','Haor flood'],rain:['ভারী বৃষ্টি','Heavy rain'],wind:['উচ্চ বাতাস','High wind'],air:['বায়ু দূষণ','Air pollution'],heat:['তীব্র গরম','Heat stress']};
 const LV={high:['বেশি ঝুঁকি','High risk'],medium:['মাঝারি ঝুঁকি','Medium risk'],low:['কম ঝুঁকি','Low risk'],nodata:['তথ্য নেই','No data'],offseason:['মৌসুম নয়','Not in season'],notapplicable:['আওতার বাইরে','Not covered']};
 const SHORT={high:['বেশি','High'],medium:['মাঝারি','Medium'],low:['কম','Low'],nodata:['তথ্য নেই','No data'],offseason:['মৌসুম নয়','Off season'],notapplicable:['আওতার বাইরে','Not covered']};
 const ST={seedling:['চারা','Seedling','ছোট চারা','young plants'],tillering:['কুশি','Tillering','গোছা বাড়ছে','shoots spreading'],flowering:['ফুল','Flowering','শীষে ফুল','heads in flower'],mature:['পাকা','Mature','৮০% পেকেছে','80% ripe']};
@@ -29,9 +29,9 @@ const DO={
         medium:[['বাঁধ ও নদীর পানির খবর রাখুন।','Watch the embankment and river level.'],['লোক ও নৌকার ব্যবস্থা ভেবে রাখুন।','Plan for labour and boats.']]},
  rain:{high:[['জমির পানি বের হওয়ার নালা পরিষ্কার করুন।','Clear the field drains.'],['বজ্রপাতের সময় মাঠে থাকবেন না।','Stay off the field during lightning.']],
        medium:[['জমির আইল ও নালা দেখে রাখুন।','Check field bunds and drains.'],['আগামীকাল আবার পূর্বাভাস দেখুন।','Check the forecast again tomorrow.']]},
- wind:{high:[['ঝড়ের সময় মাঠে যাবেন না।','Do not go to the field during the storm.'],['ঘূর্ণিঝড়ের সংকেত শুনুন।','Listen for cyclone signals.']],
-       medium:[['খোলা জিনিসপত্র সরিয়ে রাখুন।','Secure loose items.'],['আবহাওয়ার খবর রাখুন।','Follow the weather news.']]},
- heat:{high:[['জমিতে পানি আছে কিনা দেখুন।','Check that the field has water.'],['দুপুরের রোদে কাজ করবেন না।','Avoid working in the midday sun.']],
+ wind:{high:[['সরে যেতে বলা হলে ঘূর্ণিঝড় আশ্রয়কেন্দ্রে যান।','If told to evacuate, go to a cyclone shelter.'],['ঝড়ের সময় মাঠে যাবেন না।','Do not go to the field during the storm.'],['ঘূর্ণিঝড়ের সংকেত শুনুন।','Listen for cyclone signals.']],
+       medium:[['খোলা জিনিসপত্র সরিয়ে রাখুন।','Secure loose items.'],['আবহাওয়া অধিদপ্তরের সংকেত মেনে চলুন।','Follow Meteorological Department signals.']]},
+ heat:{high:[['জমিতে পানি আছে কিনা দেখুন।','Check that the field has water.'],['দুপুরের রোদে কাজ করবেন না।','Avoid working in the midday sun.'],['কেউ অজ্ঞান হলে বা আবোল-তাবোল বললে তার শরীর ঠান্ডা করুন, ৯৯৯-এ ফোন করুন।','If someone faints or is confused, cool them and call 999.']],
        medium:[['জমি শুকিয়ে যাচ্ছে কিনা দেখুন।','Watch that the field is not drying.'],['পানি খেয়ে ও ছায়ায় বিশ্রাম নিয়ে কাজ করুন।','Drink water and rest in shade.']]}
 };
 const RIPE={flood:['পাকা ধান যতটা পারেন আগে কেটে নিন।','Harvest ripe rice early if you can.'],rain:['পাকা ধান শুকনো আবহাওয়ায় কেটে ঘরে তুলুন।','Cut ripe rice in a dry spell and bring it in.'],wind:['ঝড়ের আগে নিরাপদ হলে পাকা ধান কেটে নিন।','If safe, cut ripe rice before the storm.'],heat:['পাকা ধান সকাল বা বিকালে কাটুন।','Cut ripe rice in the morning or late afternoon.']};
@@ -88,7 +88,7 @@ const dayName=i=>t([['আজ','Today'],['আগামীকাল','Tomorrow'],[
 const dateText=d=>new Date(d+'T00:00:00').toLocaleDateString(S.lang?'en-GB':'bn-BD',{day:'numeric',month:'short'});
 
 // sample forecasts, fed through the same rules as the live one
-const W={high:{rain:[12,102,40],heat:[33,36,34],wind:[30,46,35],air:[120,165,140]},medium:{rain:[10,52,8],heat:[31,34,30],wind:[25,46,20],air:[90,120,80]},low:{rain:[4,12,0],heat:[29,30,29],wind:[22,18,20],air:[40,60,55]},nodata:null};
+const W={high:{rain:[12,102,40],heat:[39,42,40],wind:[30,46,35],air:[120,165,140]},medium:{rain:[10,52,8],heat:[36,38,35],wind:[25,46,20],air:[90,120,80]},low:{rain:[4,12,0],heat:[29,30,29],wind:[22,18,20],air:[40,60,55]},nodata:null};
 function weather(k){
   if(S.sample==='live') return live?live.by[k]:null;
   if(S.sample==='nodata') return null;
@@ -155,11 +155,11 @@ function pickDistrict(k){ if(S.d!==k){S.d=k;S.u=null;} S.hz=null;S.day=null;S.st
 const UNIT={air:['AQI','AQI'],rain:['মিমি','mm'],flood:['মিমি','mm'],heat:['° সে.','°C'],wind:['কিমি/ঘ.','km/h']};
 const value=(hz,i)=>{const v=valuesFor(hz,weather(S.d))?.[i];return typeof v==='number'?`${n(Math.floor(v*10)/10)} ${t(UNIT[hz])}`:'—';};
 function why(hz,lv,day){
-  if(lv==='nodata') return S.sample==='live'&&!live&&!failed?t(['পূর্বাভাস আনা হচ্ছে…','Loading the forecast…']):t(['পূর্বাভাসের তথ্য পাওয়া যায়নি।','The forecast could not be read.']);
+  if(lv==='nodata') return S.sample==='live'&&!failed&&(!live||(hz==='air'&&live.airState==='loading'))?t(['পূর্বাভাস আনা হচ্ছে…','Loading the forecast…']):t(['পূর্বাভাসের তথ্য পাওয়া যায়নি।','The forecast could not be read.']);
   if(lv==='offseason') return t(['তারিখটি হাওর বন্যার মৌসুমের বাইরে।','The date is outside the haor flood season.']);
   if(lv==='notapplicable') return t(['আপনার জেলা এই তিন হাওর জেলার মধ্যে নেই।','Your district is not one of these three haor districts.']);
-  const [high,medium]={flood:[89,44],rain:[89,44],heat:[35,33],wind:[62,40],air:[151,101]}[hz].map(n);
-  const what={flood:['বৃষ্টি','rain'],rain:['বৃষ্টি','rain'],heat:['সর্বোচ্চ তাপমাত্রা','top temperature'],wind:['দমকা হাওয়া','wind gust'],air:['বায়ুমান সূচক','air quality index']}[hz];
+  const [high,medium]=LIMITS[hz].map(n);
+  const what={flood:['বৃষ্টি','rain'],rain:['বৃষ্টি','rain'],heat:['অনুভূত সর্বোচ্চ তাপমাত্রা','feels-like top temperature'],wind:['দমকা হাওয়া','wind gust'],air:['বায়ুমান সূচক','air quality index']}[hz];
   const text=S.lang?`${dayName(day)}: ${what[1]} ${value(hz,day)}. High from ${high}, medium from ${medium}.`
     :`${dayName(day)}: ${what[0]} ${value(hz,day)}। ${high} বা তার বেশি হলে বেশি ঝুঁকি, ${medium} বা তার বেশি হলে মাঝারি।`;
   return hz==='flood'?text+' '+t(['শুধু জেলার বৃষ্টি দেখা হয়েছে। হাওরের বন্যা প্রায়ই উজানের (ভারতের) বৃষ্টি থেকে আসে, যা এখানে ধরা হয়নি।','Only rain in the district is checked. Haor floods often start with rain upstream in India, which is not included.']):text;
@@ -199,13 +199,18 @@ function trust(hz){
   rows.push([['নির্ভরযোগ্যতা','Confidence'],t(['হিসাব করা হয়নি','Not estimated'])]);
   return `<div class="sec trust"><h3>${t(['এই তথ্য কোথা থেকে','Where this comes from'])}</h3><dl>${rows.map(([k,x])=>`<dt>${t(k)}</dt><dd>${x}</dd>`).join('')}</dl><p class="tag">${t(['ঝুঁকির সীমা পরীক্ষামূলক, এখনো যাচাই হয়নি। এটি মডেলের পূর্বাভাস, নিশ্চিত ঘটনা বা সরকারি সতর্কবার্তা নয়।','Risk limits are experimental and not yet verified. This is a model forecast, not a confirmed event or an official warning.'])} <a href="research.html#sources">${t(['তথ্যের উৎস','All sources'])}</a></p></div>`;
 }
-const errorBox=()=>failed?`<p class="err" role="alert">${t(['আজকের পূর্বাভাস আনা যায়নি। তথ্য না থাকা মানে ঝুঁকি কম নয়।','Today’s forecast could not be loaded. No data does not mean low risk.'])} <button data-retry>${t(['আবার চেষ্টা করুন','Try again'])}</button></p>`:'';
-const AIR={high:[['বাইরে ভারী কাজ ও দৌড়ঝাঁপ কমান।','Cut down on heavy work and exercise outdoors.'],['বাইরে গেলে ভালো মাস্ক পরুন।','Wear a well-fitting mask outside.'],['শিশু, বয়স্ক ও শ্বাসকষ্টের রোগীদের ঘরে রাখুন।','Keep children, older people and anyone with breathing trouble indoors.']],
+const errorBox=()=>failed?`<p class="err" role="alert">${t(['আজকের পূর্বাভাস আনা যায়নি। তথ্য না থাকা মানে ঝুঁকি কম নয়।','Today’s forecast could not be loaded. No data does not mean low risk.'])} <button data-retry>${t(['আবার চেষ্টা করুন','Try again'])}</button></p>`
+  :live?.airState==='failed'&&S.sample==='live'?`<p class="err" role="alert">${t(['বায়ু দূষণের তথ্য আনা যায়নি।','Air pollution data could not be loaded.'])} <button data-retry>${t(['আবার চেষ্টা করুন','Try again'])}</button></p>`:'';
+const AIR={high:[['বাইরে ভারী কাজ ও দৌড়ঝাঁপ কমান।','Cut down on heavy work and exercise outdoors.'],['বাইরে গেলে N95 বা KN95 মাস্ক পরুন।','Wear an N95 or KN95 mask outside.'],['শিশু, বয়স্ক ও শ্বাসকষ্টের রোগীদের ঘরে রাখুন।','Keep children, older people and anyone with breathing trouble indoors.']],
   medium:[['শিশু, বয়স্ক ও শ্বাসকষ্টের রোগীরা বাইরে কম থাকুন।','Children, older people and anyone with breathing trouble should spend less time outside.']],
   low:[['এই পূর্বাভাসে বাতাস নিয়ে বড় সমস্যা দেখা যাচ্ছে না।','This forecast shows no major air problem.']]};
+const AIR_MORE={201:['খুব খারাপ বাতাস: সবাই বাইরের ভারী কাজ ও ব্যায়াম বন্ধ রাখুন; বাইরে N95 বা KN95 মাস্ক পরুন।','Very unhealthy air: everyone should stop heavy work and exercise outdoors; wear an N95 or KN95 mask.'],301:['বিপজ্জনক বাতাস: সবাই যতটা সম্ভব ঘরের ভেতরে থাকুন।','Hazardous air: everyone should stay indoors as much as possible.']};
 function actionsFor(hz,lv){
-  if(unsafe()===0) return SAFE;
-  if(hz==='air') return AIR[lv]||CALM[lv];
+  if(unsafe()===0) return days(S.d,'wind').some(x=>x==='high'||x==='medium')?[SAFE[0],['সরে যেতে বলা হলে ঘূর্ণিঝড় আশ্রয়কেন্দ্রে যান।','If told to evacuate, go to a cyclone shelter.'],SAFE[1]]:SAFE;
+  if(hz==='air'){
+    const tier=lv==='high'?airTier(weather(S.d)?.air):0;
+    return tier?[AIR_MORE[tier],...AIR.high]:AIR[lv]||CALM[lv];
+  }
   if(hz==='wind'&&lv==='low') return [['শুধু বাতাসের গতি দেখা হয়েছে। জলোচ্ছ্বাস বা ঘূর্ণিঝড়ের পথ দেখা হয়নি।','Only wind speed is checked, not storm surge or a cyclone’s path.'],['আবহাওয়া অধিদপ্তরের সংকেত শুনুন।','Follow Meteorological Department signals.']];
   // district rain says little about upstream water, so "low" flood never reads as all clear
   if(hz==='flood'&&lv==='low') return [['হাওরে পানি আসছে কিনা খবর রাখুন। উজানের বৃষ্টিতেও বন্যা হতে পারে।','Keep watching for water in the haor. Upstream rain can still flood it.'],['বন্যা পূর্বাভাস কেন্দ্রের সতর্কবার্তা দেখুন।','Check Flood Forecasting and Warning Centre warnings.']];
@@ -236,7 +241,7 @@ function view(){
     <p class="demo-warn">${t(T.warn)}${i?`<br><span lang="bn">${T.warn[0]}</span>`:''}</p>
     ${S.sample==='live'?errorBox():''}
     ${timeline(hz,v)}
-    ${(hz==='rain'||hz==='flood')&&l==='low'?`<p class="err">${t(['এই পূর্বাভাস অনেক ভারী বৃষ্টি ধরতে পারে না। “কম” মানে ভারী বৃষ্টি হবে না, তা নয়। বিএমডির খবর দেখুন।','This forecast misses many heavy-rain days. “Low” does not mean heavy rain is unlikely. Check BMD.'])}</p>`:''}
+    ${(hz==='rain'||hz==='flood')&&(l==='low'||l==='medium')?`<p class="err">${t(['এই পূর্বাভাস অনেক ভারী বৃষ্টি ধরতে পারে না। “কম” বা “মাঝারি” হলেও ভারী বৃষ্টি হতে পারে। মেঘের ডাক শুনলে মাঠ ছাড়ুন। বিএমডির খবর দেখুন।','This forecast misses many heavy-rain days, so heavy rain can come even when it says low or medium. Leave the field if you hear thunder. Check BMD.'])}</p>`:''}
     <div class="sec"><h3>${t(T.what)}</h3><ul class="todo">${actionsFor(hz,l).map(a=>`<li>${icon('check')}<span>${t(a)}</span></li>`).join('')}</ul><p class="tag">${hz==='air'?t(['খসড়া পরামর্শ। কোনো স্বাস্থ্য বিশেষজ্ঞ যাচাই করেননি।','Draft advice. Not checked by any health expert.']):t(T.ph)}</p></div>
     <div class="sec"><h3>${t(T.when)}</h3><p>${when(v,hz)}</p></div>
     <div class="sec"><h3>${t(T.why)}</h3><p>${why(hz,['high','medium','low'].includes(l)?days(S.d,hz)[shown]:l,shown)}</p></div>
@@ -314,7 +319,10 @@ async function refresh(){
   const held=$('#body').contains(document.activeElement);
   try{
     live=await loadForecast(GEO.features.map(f=>f.properties.name)); fetched=new Date();
+    render();
+    const air=loadAir(live,GEO.features.map(f=>f.properties.name));
     run=await getJSON('https://api.open-meteo.com/data/ncep_gfs013/static/meta.json').then(m=>new Date(m.last_run_initialisation_time*1000)).catch(()=>null);
+    render(); await air;
   }catch(e){console.error(e);failed=true;}
   busy=false; render();
   if(held) $('#body .q')?.focus({preventScroll:true});
@@ -330,7 +338,8 @@ async function refresh(){
     return;
   }
   if(INFO[saved.d]){S.d=saved.d;S.step=1;
-    if(INFO[S.d].up[saved.u]){S.u=saved.u;S.step=2;if(ST[saved.s]){S.s=saved.s;S.step=3;}}}
+    if(ST[saved.s]) S.s=saved.s;
+    if(INFO[S.d].up[saved.u]){S.u=saved.u;S.step=S.s?3:2;}}
   render();
   await refresh();
   const check=()=>{if(live&&live.days[0]!==iso(new Date())) refresh();};

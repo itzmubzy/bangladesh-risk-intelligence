@@ -12,16 +12,18 @@
 <body>
 <noscript><p class="warn">পরীক্ষামূলক ডেমো, সরকারি সতর্কবার্তা নয়। এই পাতা দেখতে জাভাস্ক্রিপ্ট চালু করুন। বিএমডির সতর্কবার্তা অনুসরণ করুন।</p></noscript>
 <div class="wrap">
-  <nav><b id="brand"></b><span><a id="farmer" href="farmer.html">কৃষকের পরামর্শ</a> <button id="sample" aria-pressed="false"></button> <button id="lang"></button></span></nav>
+  <nav><b id="brand"></b><span><a id="farmer" href="farmer.html" data-farmer>কৃষকের পরামর্শ</a> <button id="sample" aria-pressed="false"></button> <button id="lang"></button></span></nav>
   <header><h1 id="h1"></h1><p id="sub"></p><div class="status" role="status" id="status">…</div></header>
   <p class="warn" id="warn">পরীক্ষামূলক ডেমো। এটি সরকারি সতর্কবার্তা নয়। বিএমডি ও বন্যা পূর্বাভাস কেন্দ্রের সতর্কবার্তা অনুসরণ করুন।</p>
+  <div class="also" id="also" hidden></div>
   <section class="card" id="detail" aria-live="polite" hidden></section>
   <div class="card">
     <div class="bar" id="hazards"></div>
     <div class="bar" id="days"></div>
+    <input id="find" type="search" autocomplete="off">
     <div class="main">
-      <div class="list"><input id="find" type="search" autocomplete="off"><div id="chips"></div></div>
-      <div class="mapbox"><div id="count"></div><div id="map"></div><div class="legend" id="legend"></div><p class="caveat" id="caveat" hidden></p></div>
+      <div class="list"><div id="chips"></div></div>
+      <div class="mapbox"><div id="count"></div><div id="map"></div><div class="legend" id="legend"></div><p class="caveat" id="caveat"></p></div>
     </div>
   </div>
   <footer id="foot"></footer>

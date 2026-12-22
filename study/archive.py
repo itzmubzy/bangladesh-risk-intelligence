@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 MODEL = "gfs_seamless"
-FIELDS = {"rain": "precipitation_sum", "heat": "temperature_2m_max", "wind": "wind_gusts_10m_max"}
+FIELDS = {"rain": "precipitation_sum", "heat": "temperature_2m_max", "feels": "apparent_temperature_max", "wind": "wind_gusts_10m_max"}
 
 
 def record(points, response, fetched, run):
