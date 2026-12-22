@@ -1,40 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ধানের ঝুঁকি: পরীক্ষামূলক ডেমো</title>
 <link rel="icon" href="data:,">
+<title>বাংলাদেশ ঝুঁকি: আপনার জেলায় কী ঝুঁকি? (পরীক্ষামূলক)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
-<noscript><p>পরীক্ষা না করা ডেমো, সরকারি সতর্কবার্তা নয়। এই পাতা দেখতে জাভাস্ক্রিপ্ট চালু করুন। আবহাওয়ার সতর্কবার্তার জন্য বিএমডি অনুসরণ করুন।</p></noscript>
-<div id="map" role="region"></div>
-<main id="panel">
-  <div class="bar">
-    <h1 id="title"></h1>
-    <button id="handle" type="button"></button>
-    <button id="lang" type="button"></button>
-  </div>
-  <div id="body"><p class="demo-warn">পরীক্ষা করা হয়নি এমন ডেমো। এটি সরকারি সতর্কবার্তা নয়। বিএমডি ও বন্যা পূর্বাভাস কেন্দ্রের সতর্কবার্তা অনুসরণ করুন।</p><p>পাতা লোড হচ্ছে… <span lang="en">Loading…</span></p></div>
-</main>
-<div class="top">
-  <button id="keybtn" type="button" hidden></button>
-  <details id="demo">
-    <summary></summary>
-    <div>
-      <label><span></span><select id="sample"></select></label>
-      <label><span></span><select id="when"></select></label>
+<noscript><p class="warn">পরীক্ষামূলক ডেমো, সরকারি সতর্কবার্তা নয়। এই পাতা দেখতে জাভাস্ক্রিপ্ট চালু করুন। বিএমডির সতর্কবার্তা অনুসরণ করুন।</p></noscript>
+<div class="wrap">
+  <nav><b id="brand"></b><span><a id="farmer" href="farmer.html">কৃষকের পরামর্শ</a> <button id="sample" aria-pressed="false"></button> <button id="lang"></button></span></nav>
+  <header><h1 id="h1"></h1><p id="sub"></p><div class="status" role="status" id="status">…</div></header>
+  <p class="warn" id="warn">পরীক্ষামূলক ডেমো। এটি সরকারি সতর্কবার্তা নয়। বিএমডি ও বন্যা পূর্বাভাস কেন্দ্রের সতর্কবার্তা অনুসরণ করুন।</p>
+  <section class="card" id="detail" aria-live="polite" hidden></section>
+  <div class="card">
+    <div class="bar" id="hazards"></div>
+    <div class="bar" id="days"></div>
+    <div class="main">
+      <div class="list"><input id="find" type="search" autocomplete="off"><div id="chips"></div></div>
+      <div class="mapbox"><div id="count"></div><div id="map"></div><div class="legend" id="legend"></div><p class="caveat" id="caveat" hidden></p></div>
     </div>
-  </details>
+  </div>
+  <footer id="foot"></footer>
 </div>
-<div id="legend"></div>
-<div id="live" aria-live="polite" style="position:absolute;left:-9999px"></div>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="rules.js"></script>
-<script src="app.js"></script>
+<script src="forecast.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

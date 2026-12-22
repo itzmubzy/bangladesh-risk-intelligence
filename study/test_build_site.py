@@ -1,4 +1,4 @@
-import json, tempfile, unittest
+import json, re, tempfile, unittest
 from pathlib import Path
 from build_site import build
 
@@ -19,6 +19,14 @@ class Build(unittest.TestCase):
         places = json.loads((ROOT / "web/places.json").read_text(encoding="utf-8"))
         self.assertEqual(sorted(f["properties"]["name"] for f in shapes["features"]), sorted(places))
         self.assertTrue(all(p["bn"] and p["up"] for p in places.values()))
+
+    def test_pages_only_point_at_files_that_exist(self):
+        web = ROOT / "web"
+        for page in web.glob("*.html"):
+            for target in re.findall(r'(?:src|href)="([^"]+)"', page.read_text(encoding="utf-8")):
+                target = target.split("#")[0]
+                if target and target != "./" and ":" not in target:
+                    self.assertTrue((web / target).exists() or target == "data.json", f"{page.name}: {target}")
 
     def test_broken_evidence_stops_the_build(self):
         with tempfile.TemporaryDirectory() as tmp:

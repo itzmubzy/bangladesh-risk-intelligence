@@ -105,7 +105,7 @@ const tag=()=>S.sample==='live'?'':` (${t(T.sample)})`;
 
 /* ---------- map ---------- */
 let map, geo, svg, pin;
-const credit=()=>`<p class="tag"><a href="research.html">${t(T.research)}</a></p><p class="tag">Weather: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Air quality: CAMS (Copernicus) via Open-Meteo. Map: Leaflet. Boundaries: geoBoundaries (BBS/OCHA, CC BY 3.0 IGO). Upazila names: nuhil/bangladesh-geocode (MIT).</p>`;
+const credit=()=>`<p class="tag"><a href="./">${t(['সবার জন্য মূল পাতা','Home page for everyone'])}</a> · <a href="research.html">${t(T.research)}</a></p><p class="tag">Weather: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Air quality: CAMS (Copernicus) via Open-Meteo. Map: Leaflet. Boundaries: geoBoundaries (BBS/OCHA, CC BY 3.0 IGO). Upazila names: nuhil/bangladesh-geocode (MIT).</p>`;
 const phone=()=>innerWidth<=760;
 const pads=()=>phone()?{paddingTopLeft:[10,60],paddingBottomRight:[S.d?10:110,$('#panel').offsetHeight+4]}:{paddingTopLeft:[470,70],paddingBottomRight:[30,30]};
 const layers={};
@@ -307,33 +307,13 @@ window.speechSynthesis?.getVoices();   // Chrome loads voices lazily
 addEventListener('resize',()=>{map?.invalidateSize();fit();});
 $('#demo').open=false;
 
-async function getJSON(url){
-  const r=await fetch(url,{signal:AbortSignal.timeout(20000)});
-  if(!r.ok) throw new Error(`${url}: ${r.status}`);
-  return r.json();
-}
-// one request for all district centres
-async function forecast(){
-  const names=GEO.features.map(f=>f.properties.name);
-  const points=await getJSON('points.json'); // same points as the daily archive
-  const at=names.map(k=>points[k]);
-  const url='https://api.open-meteo.com/v1/forecast?models=gfs_seamless&daily=precipitation_sum,temperature_2m_max,wind_gusts_10m_max&forecast_days=3&timezone=Asia%2FDhaka'
-    +`&latitude=${at.map(p=>p[0])}&longitude=${at.map(p=>p[1])}`;
-  const result=parseForecast(await getJSON(url),names);
-  // a separate service: if it fails, only the air tab shows no data
-  try{
-    addAir(result,await getJSON('https://air-quality-api.open-meteo.com/v1/air-quality?hourly=us_aqi&forecast_days=3&timezone=Asia%2FDhaka'
-      +`&latitude=${at.map(p=>p[0])}&longitude=${at.map(p=>p[1])}`),names);
-  }catch(e){console.error(e);}
-  return result;
-}
 let busy=false;
 async function refresh(){
   if(busy) return;
   busy=true; failed=false; live=null;
   const held=$('#body').contains(document.activeElement);
   try{
-    live=await forecast(); fetched=new Date();
+    live=await loadForecast(GEO.features.map(f=>f.properties.name)); fetched=new Date();
     run=await getJSON('https://api.open-meteo.com/data/ncep_gfs013/static/meta.json').then(m=>new Date(m.last_run_initialisation_time*1000)).catch(()=>null);
   }catch(e){console.error(e);failed=true;}
   busy=false; render();

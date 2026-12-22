@@ -1,0 +1,53 @@
+:root{--ink:#0f2137;--soft:#475569;--bg:#eef3f8;--card:#fff;--line:#dbe3ec;--accent:#0b5cad;--low:#cfe8d6;--medium:#f6b93b;--high:#b3261e;--none:#cbd5e1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 "Hind Siliguri","Noto Sans Bengali","Nirmala UI",sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.wrap{max-width:1160px;margin:auto;padding:0 16px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 0}
+nav b{font-size:19px}
+header{text-align:center;padding:12px 0 18px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.2;margin:0 0 6px}
+h1 span{color:var(--accent)}
+header p{margin:0;color:var(--soft)}
+.status{display:inline-flex;gap:8px;align-items:center;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 16px}
+.warn{background:#fff4d6;border:1px solid #9a6b00;border-radius:12px;padding:8px 14px;margin:0 0 14px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.main{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}
+.list{max-height:640px;overflow:auto;padding-right:4px}
+#find{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 14px}
+.list h3{margin:14px 0 6px;font-size:15px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:4px 12px;border-radius:10px;font-size:16px}
+.chips button[data-l=high]{background:var(--high);border-color:var(--high);color:#fff}
+.chips button[data-l=medium]{background:var(--medium);border-color:#8a5a00}
+.chips button[data-l=nodata]{border-style:dashed}
+.chips button.on{outline:3px solid var(--ink);outline-offset:1px}
+.mapbox{position:relative}
+#map{height:640px;border-radius:16px;background:#dceaf5}
+#count{position:absolute;z-index:500;right:12px;top:12px;background:#fffffff2;border-radius:12px;padding:6px 14px;text-align:right;box-shadow:0 2px 10px #0002}
+#count b{font-size:34px;line-height:1.1}
+.legend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px;font-size:15px}
+.legend i{display:inline-block;width:16px;height:16px;border:1px solid var(--ink);border-radius:4px;vertical-align:-3px;margin-right:4px}
+#detail{margin:16px 0}
+#detail h2{margin:0 0 10px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.hz{border:1px solid var(--line);border-top:10px solid var(--c);border-radius:14px;padding:10px 12px}
+.hz h4{margin:0;font-size:18px}
+.tag{display:inline-block;background:var(--c);color:var(--on);border-radius:8px;padding:0 10px;font-weight:700}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0;text-align:center;font-size:14px}
+.days div{background:var(--bg);border-radius:8px;padding:4px}
+.hz ul{margin:6px 0 0;padding-left:18px}
+.high{--c:var(--high);--on:#fff}.medium{--c:var(--medium);--on:#0f2137}.low{--c:var(--low);--on:#0f2137}.nodata,.offseason,.notapplicable{--c:var(--none);--on:#0f2137}
+footer{color:var(--soft);font-size:15px;padding:8px 0 24px}
+@media(max-width:900px){.main{grid-template-columns:1fr}.mapbox{order:-1}#map{height:440px}.list{max-height:none}.four{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.caveat{margin:8px 0 0;border:2px solid var(--high);border-radius:10px;padding:6px 12px;text-align:center}
+.hz .caveat{text-align:left;font-size:15px}
+@media(max-width:1100px) and (min-width:901px){.four{grid-template-columns:repeat(3,1fr)}}
+.four{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+@media(max-width:900px){.four{grid-template-columns:1fr}}
