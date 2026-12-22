@@ -92,6 +92,8 @@ def validate(events, seasons, sources):
         previous = (early, rid)
 
     floods = {(e.get("district"), str(d.year)) for d, e in dated if is_flood(e)}
+    unresolved = {(e.get("district"), str(d.year)) for d, e in dated
+                  if e.get("boro_inundation") != "no" and e.get("cause") in ("flash_flood", "unknown")}
     seen_rows = set()
     for r in seasons:
         key = (r.get("district"), r.get("year"))
@@ -110,6 +112,8 @@ def validate(events, seasons, sources):
         if status == "flood" and key not in floods:
             errors.append(f"{who}: marked flood but no event")
         if status == "no_flood":
+            if key in unresolved:
+                errors.append(f"{who}: marked no_flood but has an unresolved flood event")
             if all(sources.get(s) == "news" for s in ids(r.get("evidence"))):
                 errors.append(f"{who}: news alone cannot show there was no flood")
             year = int(key[1])

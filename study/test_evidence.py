@@ -57,6 +57,14 @@ class Validate(unittest.TestCase):
     def test_event_needs_a_flood_row(self):
         self.assertIn("F001", self.errors([event()], seasons()))
 
+    def test_dry_season_cannot_hold_an_unresolved_flood(self):
+        unresolved = event(earliest_onset="2001-04-01", latest_onset="2001-04-03", boro_inundation="unknown")
+        self.assertIn("unresolved", self.errors([unresolved], seasons(Sunamganj_2001=DRY)))
+
+    def test_dry_season_may_hold_water_that_missed_boro(self):
+        missed = event(earliest_onset="2001-04-01", latest_onset="2001-04-03", boro_inundation="no")
+        self.assertEqual(self.errors([missed], seasons(Sunamganj_2001=DRY)), "")
+
     def test_close_floods_share_regional_id(self):
         other = event(event_id="F002", regional_id="R002", district="Netrokona",
                       earliest_onset="2017-04-02", latest_onset="2017-04-03")

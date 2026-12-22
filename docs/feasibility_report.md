@@ -7,14 +7,14 @@ This is interim: most years have not been compiled. Compiling 2015–2026 is pau
 
 | Test | Needed | Verified so far |
 |---|---|---|
-| Regional floods, 2000–2014 | 5 | 2 |
+| Regional floods, 2000–2014 | 5 | 1 |
 | Flood-free seasons, 2000–2014 | 5 | 1 (2014) |
 | Regional floods, 2015–2026 | 5 | 0 (not compiled yet) |
 
 ## The six questions
 
-1. **Independent regional floods recorded:** 3 (1–8 April 2010, 29 April 2010, March 2011). The gate counts 2; the Habiganj flood of 29 April 2010 has a 9-day onset range.
-2. **With reliable onset dates (3 days or less):** 1 (2011).
+1. **Independent regional floods recorded:** 3 (April 2010, 29 April 2010, March 2011), plus one Netrokona record from 2010 with unknown cause and Boro status. The gate counts 1: the Habiganj flood of 2010 and the Sunamganj flood of 2011 have 9-day onset ranges. Corrected 22 December 2026 after an independent review: there is no dry observation before the 2011 or Netrokona records, so their ranges start on 15 March.
+2. **With reliable onset dates (3 days or less):** 1 (Sunamganj, April 2010).
 3. **With evidence of water on Boro land:** 3.
 4. **Regionally verified flood-free seasons:** 2 (2014 and 2021), both from FFWC annual reports.
 5. **Years lacking evidence:** all others, and parts of 2010 and 2011.
@@ -38,4 +38,4 @@ This is interim: most years have not been compiled. Compiling 2015–2026 is pau
 
 ## Recommendation
 
-Send the BWDB request now and wait for it before compiling more. If it cannot supply at least four more flood-free seasons for 2000–2014, publish case studies without skill claims, as the design says.
+The project owner decided on 22 December 2026 not to send the BWDB request and to build a demo prototype instead, so the study stays paused. Before resuming, send it. If it cannot supply at least four more flood-free seasons for 2000–2014, publish case studies without skill claims, as the design says.
