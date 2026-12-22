@@ -37,6 +37,12 @@ function headline(verdicts) {
   return "rain";
 }
 
+// First day with medium or high rain or wind: nobody should be sent into the field then.
+function unsafeDay(weather, dates, district) {
+  const rain = dayLevels("rain", weather, dates, district), wind = dayLevels("wind", weather, dates, district);
+  return dates.findIndex((_, i) => [rain[i], wind[i]].some((l) => l === "medium" || l === "high"));
+}
+
 function parseForecast(result, names) {
   if (!Array.isArray(result) || result.length !== names.length) throw new Error("unexpected forecast");
   const by = {};
@@ -47,4 +53,4 @@ function parseForecast(result, names) {
   return { days: result[0].daily.time, by };
 }
 
-if (typeof module !== "undefined") module.exports = { HAOR, HZ, levelOf, dayLevels, verdict, headline, valuesFor, parseForecast };
+if (typeof module !== "undefined") module.exports = { HAOR, HZ, levelOf, dayLevels, verdict, headline, valuesFor, unsafeDay, parseForecast };

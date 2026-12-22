@@ -1,6 +1,6 @@
 "use strict";
 const BMD='https://www.bmd.gov.bd/', FFWC='https://www.ffwc.gov.bd/';
-let INFO, GEO, live=null, failed=false; // live forecast: null while loading
+let INFO, GEO, live=null, failed=false, run=null, fetched=null; // live forecast: null while loading
 
 /* ---------- words ---------- */
 const T={
@@ -18,9 +18,9 @@ const T={
  listen:['শুনুন','Listen'], again:['আবার শুরু','Start over'], novoice:['এই ফোনে বাংলা কণ্ঠ নেই।','This device has no voice for this language.'],
  map:['বাংলাদেশের ৬৪ জেলার মানচিত্র','Map of the 64 districts of Bangladesh'], sample:['নমুনা','sample'], research:['গবেষণা ও বন্যার রেকর্ড','Research and flood records']
 };
-const HN={flood:['হাওর বন্যা','Haor flood'],rain:['ভারী বৃষ্টি','Heavy rain'],wind:['ঝড়ো হাওয়া','Cyclone wind'],heat:['তীব্র গরম','Heat stress']};
-const LV={high:['বেশি ঝুঁকি','High risk'],medium:['মাঝারি ঝুঁকি','Medium risk'],low:['কম ঝুঁকি','Low risk'],nodata:['তথ্য নেই','No data'],offseason:['মৌসুম নয়','Not in season'],notapplicable:['এই নমুনায় নেই','Not covered']};
-const SHORT={high:['বেশি','High'],medium:['মাঝারি','Medium'],low:['কম','Low'],nodata:['তথ্য নেই','No data'],offseason:['মৌসুম নয়','Off season'],notapplicable:['নেই','Not covered']};
+const HN={flood:['হাওর বন্যা','Haor flood'],rain:['ভারী বৃষ্টি','Heavy rain'],wind:['উচ্চ বাতাস','High wind'],heat:['তীব্র গরম','Heat stress']};
+const LV={high:['বেশি ঝুঁকি','High risk'],medium:['মাঝারি ঝুঁকি','Medium risk'],low:['কম ঝুঁকি','Low risk'],nodata:['তথ্য নেই','No data'],offseason:['মৌসুম নয়','Not in season'],notapplicable:['আওতার বাইরে','Not covered']};
+const SHORT={high:['বেশি','High'],medium:['মাঝারি','Medium'],low:['কম','Low'],nodata:['তথ্য নেই','No data'],offseason:['মৌসুম নয়','Off season'],notapplicable:['আওতার বাইরে','Not covered']};
 const ST={seedling:['চারা','Seedling','ছোট চারা','young plants'],tillering:['কুশি','Tillering','গোছা বাড়ছে','shoots spreading'],flowering:['ফুল','Flowering','শীষে ফুল','heads in flower'],mature:['পাকা','Mature','৮০% পেকেছে','80% ripe']};
 
 // Placeholder advice: [bn,en]. No chemicals or doses.
@@ -28,7 +28,7 @@ const DO={
  flood:{high:[['হাওরে পানি ঢোকার খবর এখনই জেনে নিন।','Check now whether water is entering the haor.'],['কৃষি অফিসে যোগাযোগ করুন।','Contact the agriculture office.']],
         medium:[['বাঁধ ও নদীর পানির খবর রাখুন।','Watch the embankment and river level.'],['লোক ও নৌকার ব্যবস্থা ভেবে রাখুন।','Plan for labour and boats.']]},
  rain:{high:[['জমির পানি বের হওয়ার নালা পরিষ্কার করুন।','Clear the field drains.'],['বজ্রপাতের সময় মাঠে থাকবেন না।','Stay off the field during lightning.']],
-       medium:[['জমির আইল ও নালা দেখে রাখুন।','Check field bunds and drains.'],['কাল আবার পূর্বাভাস দেখুন।','Check the forecast again tomorrow.']]},
+       medium:[['জমির আইল ও নালা দেখে রাখুন।','Check field bunds and drains.'],['আগামীকাল আবার পূর্বাভাস দেখুন।','Check the forecast again tomorrow.']]},
  wind:{high:[['ঝড়ের সময় মাঠে যাবেন না।','Do not go to the field during the storm.'],['ঘূর্ণিঝড়ের সংকেত শুনুন।','Listen for cyclone signals.']],
        medium:[['খোলা জিনিসপত্র সরিয়ে রাখুন।','Secure loose items.'],['আবহাওয়ার খবর রাখুন।','Follow the weather news.']]},
  heat:{high:[['জমিতে পানি আছে কিনা দেখুন।','Check that the field has water.'],['দুপুরের রোদে কাজ করবেন না।','Avoid working in the midday sun.']],
@@ -41,7 +41,7 @@ const STAGE={seedling:['চারা ডুবে বা শুকিয়ে �
 const CALM={low:[['স্বাভাবিক পরিচর্যা চালিয়ে যান।','Carry on with normal care.'],['প্রতিদিন পূর্বাভাস দেখুন।','Check the forecast daily.']],
  nodata:[['ঝুঁকি কম বলে ধরে নেবেন না।','Do not assume the risk is low.'],['নিচের সরকারি সতর্কবার্তা দেখুন।','See the official warnings below.']],
  offseason:[['এই সতর্কতা ১৫ মার্চ থেকে ১৫ মে পর্যন্ত চলে।','This check runs from 15 March to 15 May.']],
- notapplicable:[['হাওর বন্যার নমুনা শুধু সুনামগঞ্জ, নেত্রকোনা ও হবিগঞ্জের জন্য।','The haor flood demo covers only Sunamganj, Netrakona and Habiganj.']]};
+ notapplicable:[['হাওর বন্যার নমুনা শুধু সুনামগঞ্জ, নেত্রকোনা ও হবিগঞ্জের জন্য।','The haor flood demo covers only Sunamganj, Netrakona and Habiganj.'],['এর মানে আপনার এলাকা বন্যা থেকে নিরাপদ নয়।','This does not mean your area is safe from flood.']]};
 
 /* ---------- icons ---------- */
 const P={
@@ -84,7 +84,7 @@ const dates=()=>{
   const from=S.sample!=='live'&&S.when==='april'?Date.UTC(2026,3,10):Date.now();
   return [0,1,2].map(i=>iso(new Date(from+i*864e5)));
 };
-const dayName=i=>t([['আজ','Today'],['কাল','Tomorrow'],['পরশু','Day 3']][i]);
+const dayName=i=>t([['আজ','Today'],['আগামীকাল','Tomorrow'],['পরশু','Day 3']][i]);
 const dateText=d=>new Date(d+'T00:00:00').toLocaleDateString(S.lang?'en-GB':'bn-BD',{day:'numeric',month:'short'});
 
 // sample forecasts, fed through the same rules as the live one
@@ -117,6 +117,7 @@ geo=L.geoJSON(GEO,{style:{color:'#10262e',weight:.8,fillOpacity:1},onEachFeature
   l.bindTooltip('',{sticky:true});
 }});
 map.fitBounds(geo.getBounds(),pads()); geo.addTo(map);
+geo.eachLayer(l=>l.getElement()?.setAttribute('tabindex','-1'));
 // SVG fill patterns so levels differ by texture as well as colour
 svg=map.getPane('overlayPane').querySelector('svg');
 const pat=(id,bg,mark,rot=0,s=8)=>`<pattern id="p-${id}" width="${s}" height="${s}" patternUnits="userSpaceOnUse" patternTransform="rotate(${rot})"><rect width="${s}" height="${s}" fill="${bg}"/>${mark}</pattern>`;
@@ -152,7 +153,7 @@ function fit(){
 function pickDistrict(k){ if(S.d!==k){S.d=k;S.u=null;} S.hz=null;S.day=null;S.step=1; render(true); }
 
 const UNIT={rain:['মিমি','mm'],flood:['মিমি','mm'],heat:['° সে.','°C'],wind:['কিমি/ঘ.','km/h']};
-const value=(hz,i)=>{const v=valuesFor(hz,weather(S.d))?.[i];return typeof v==='number'?`${n(Math.round(v))} ${t(UNIT[hz])}`:'—';};
+const value=(hz,i)=>{const v=valuesFor(hz,weather(S.d))?.[i];return typeof v==='number'?`${n(Math.floor(v*10)/10)} ${t(UNIT[hz])}`:'—';};
 function why(hz,lv,day){
   if(lv==='nodata') return S.sample==='live'&&!live&&!failed?t(['পূর্বাভাস আনা হচ্ছে…','Loading the forecast…']):t(['পূর্বাভাসের তথ্য পাওয়া যায়নি।','The forecast could not be read.']);
   if(lv==='offseason') return t(['তারিখটি হাওর বন্যার মৌসুমের বাইরে।','The date is outside the haor flood season.']);
@@ -160,45 +161,65 @@ function why(hz,lv,day){
   const [high,medium]={flood:[89,44],rain:[89,44],heat:[35,33],wind:[62,40]}[hz].map(n);
   const what={flood:['বৃষ্টি','rain'],rain:['বৃষ্টি','rain'],heat:['সর্বোচ্চ তাপমাত্রা','top temperature'],wind:['দমকা হাওয়া','wind gust']}[hz];
   const text=S.lang?`${dayName(day)}: ${what[1]} ${value(hz,day)}. High from ${high}, medium from ${medium}.`
-    :`${dayName(day)}: ${what[0]} ${value(hz,day)}। ${high} থেকে বেশি ঝুঁকি, ${medium} থেকে মাঝারি।`;
+    :`${dayName(day)}: ${what[0]} ${value(hz,day)}। ${high} বা তার বেশি হলে বেশি ঝুঁকি, ${medium} বা তার বেশি হলে মাঝারি।`;
   return hz==='flood'?text+' '+t(['শুধু জেলার বৃষ্টি দেখা হয়েছে। হাওরের বন্যা প্রায়ই উজানের (ভারতের) বৃষ্টি থেকে আসে, যা এখানে ধরা হয়নি।','Only rain in the district is checked. Haor floods often start with rain upstream in India, which is not included.']):text;
 }
+// days left to work: the hazard's worst day, or the first unsafe day if that comes sooner
+const actBy=v=>{const u=unsafe(); return u>0&&u<v.day?u:v.day;};
 function when(v,hz){
-  if(v.day===0&&(hz==='rain'||hz==='wind')) return t(['ঝুঁকি আজই। আবহাওয়া ভালো না হওয়া পর্যন্ত নিরাপদে থাকুন।','The risk is today. Stay safe until the weather passes.']);
+  if(unsafe()===0) return t(['আবহাওয়া ভালো না হওয়া পর্যন্ত নিরাপদে থাকুন।','Stay safe until the weather passes.']);
   if(v.level==='low'&&hz==='flood') return t(['প্রতিদিন আবার দেখুন, সরকারি সতর্কবার্তাও দেখুন।','Check again daily, and check official warnings.']);
   if(v.level==='high'||v.level==='medium'){
     if(v.day===0) return t(['এখনই। ঝুঁকির দিন আজ।','Now. The risky day is today.']);
-    const d=dateText(dates()[v.day]);
-    return t([`${dayName(v.day)} (${d})-এর আগেই কাজ শেষ করুন।`,`Finish before ${dayName(v.day).toLowerCase()} (${d}).`]);
+    const k=actBy(v), d=dateText(dates()[k]);
+    return t([`${dayName(k)} (${d})-এর আগেই কাজ শেষ করুন।`,`Finish before ${dayName(k).toLowerCase()} (${d}).`]);
   }
-  return t({low:['কাল আবার দেখুন।','Look again tomorrow.'],nodata:['এখনই সরকারি খবর দেখুন।','Check official news now.'],offseason:['১৫ মার্চের পর আবার দেখুন।','Look again after 15 March.'],notapplicable:['অন্য ঝুঁকিগুলো উপরে দেখুন।','See the other hazards above.']}[v.level]);
+  return t({low:['আগামীকাল আবার দেখুন।','Look again tomorrow.'],nodata:['এখনই সরকারি খবর দেখুন।','Check official news now.'],offseason:['১৫ মার্চের পর আবার দেখুন।','Look again after 15 March.'],notapplicable:['অন্য ঝুঁকিগুলো উপরে দেখুন।','See the other hazards above.']}[v.level]);
 }
 function timeline(hz,v){
   const lv=days(S.d,hz), shown=activeDay();
-  const act=v.day===0?(hz==='rain'||hz==='wind'?t(['বিপদ আজই, সাবধানে থাকুন','Risk is today: stay safe']):t(['বিপদ আজই, এখনই কাজ করুন','Risk is today: act now'])):v.day>0?t([`কাজের সময় আছে ${n(v.day)} দিন`,`${v.day} day${v.day>1?'s':''} to act`]):'';
+  const k=actBy(v);
+  const act=unsafe()===0?t(['আজ মাঠে যাওয়া নিরাপদ নয়','Not safe to be in the field today']):k===0?t(['বিপদ আজই, এখনই কাজ করুন','Risk is today: act now']):k>0?t([`কাজের সময় আছে ${n(k)} দিন`,`${k} day${k>1?'s':''} to act`]):'';
   return (act?`<p class="act">${act}</p>`:'')+`<div class="days" role="group" aria-label="${t(['৩ দিনের পূর্বাভাস','3-day forecast'])}">`+
     dates().map((d,i)=>`<button data-day="${i}" aria-pressed="${i===shown}"><span>${dayName(i)}, ${dateText(d)}</span><b>${lv[i]==='offseason'||lv[i]==='notapplicable'?'—':value(hz,i)}</b><em class="${lv[i]}">${t(SHORT[lv[i]])}</em></button>`).join('')+`</div>`;
 }
-function actionsFor(hz,lv,day){
+const unsafe=()=>unsafeDay(weather(S.d),dates(),S.d);
+const SAFE=[['বৃষ্টি বা বাতাস না কমা পর্যন্ত মাঠে যাবেন না।','Stay out of the field until the rain or wind eases.'],['নিরাপদ জায়গায় থেকে সরকারি সতর্কবার্তা শুনুন।','Stay somewhere safe and follow official warnings.']];
+const clock=d=>d.toLocaleString(S.lang?'en-GB':'bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function trust(){
+  const unknown=t(['জানা যায়নি','Unknown']), w=weather(S.d);
+  const complete=w&&['rain','heat','wind'].every(k=>w[k]?.length===3&&w[k].every(x=>typeof x==='number'));
+  const rows=S.sample!=='live'?[[['উৎস','Source'],t(['নমুনা তথ্য, কোনো পূর্বাভাস নয়','Sample data, not a forecast'])]]:[
+    [['উৎস','Source'],'Open-Meteo'],
+    [['মডেল','Model'],'NOAA GFS'],
+    [['মডেল চালানোর সময়','Model run'],run?clock(run):unknown],
+    [['আনা হয়েছে','Fetched'],fetched&&live?clock(fetched):unknown],
+    [['তথ্য','Data'],complete?t(['সম্পূর্ণ','Complete']):t(['অসম্পূর্ণ','Incomplete'])]];
+  rows.push([['নির্ভরযোগ্যতা','Confidence'],t(['হিসাব করা হয়নি','Not estimated'])]);
+  return `<div class="sec trust"><h3>${t(['এই তথ্য কোথা থেকে','Where this comes from'])}</h3><dl>${rows.map(([k,x])=>`<dt>${t(k)}</dt><dd>${x}</dd>`).join('')}</dl><p class="tag">${t(['ঝুঁকির সীমা পরীক্ষামূলক, এখনো যাচাই হয়নি। এটি মডেলের পূর্বাভাস, নিশ্চিত ঘটনা বা সরকারি সতর্কবার্তা নয়।','Risk limits are experimental and not yet verified. This is a model forecast, not a confirmed event or an official warning.'])} <a href="research.html#sources">${t(['তথ্যের উৎস','All sources'])}</a></p></div>`;
+}
+const errorBox=()=>failed?`<p class="err" role="alert">${t(['আজকের পূর্বাভাস আনা যায়নি। তথ্য না থাকা মানে ঝুঁকি কম নয়।','Today’s forecast could not be loaded. No data does not mean low risk.'])} <button data-retry>${t(['আবার চেষ্টা করুন','Try again'])}</button></p>`:'';
+function actionsFor(hz,lv){
+  if(unsafe()===0) return SAFE;
+  if(hz==='wind'&&lv==='low') return [['শুধু বাতাসের গতি দেখা হয়েছে। জলোচ্ছ্বাস বা ঘূর্ণিঝড়ের পথ দেখা হয়নি।','Only wind speed is checked, not storm surge or a cyclone’s path.'],['আবহাওয়া অধিদপ্তরের সংকেত শুনুন।','Follow Meteorological Department signals.']];
   // district rain says little about upstream water, so "low" flood never reads as all clear
   if(hz==='flood'&&lv==='low') return [['হাওরে পানি আসছে কিনা খবর রাখুন। উজানের বৃষ্টিতেও বন্যা হতে পারে।','Keep watching for water in the haor. Upstream rain can still flood it.'],['বন্যা পূর্বাভাস কেন্দ্রের সতর্কবার্তা দেখুন।','Check Flood Forecasting and Warning Centre warnings.']];
   if(CALM[lv]) return CALM[lv];
   const own=S.s==='mature'?RIPE[hz]:STAGE[S.s];   // stage line goes first so it shows on a phone
-  // on the day of a storm or heavy rain, never send anyone into the field
-  if(day===0&&(hz==='rain'||hz==='wind')) return [['বৃষ্টি বা ঝড় চলার সময় মাঠে যাবেন না।','Stay out of the field while the rain or storm lasts.'],...DO[hz][lv]];
-  return [own,...DO[hz][lv]];
+  const unread=['rain','wind'].some(h=>days(S.d,h)[0]==='nodata');
+  return [...(unread?[['মাঠে যাওয়ার আগে আবহাওয়ার খবর দেখুন।','Check the weather before going to the field.']]:[]),own,...DO[hz][lv]];
 }
 
 function view(){
   const i=S.lang;
   const names=[S.d?dn(S.d):t(T.district), S.u!=null?INFO[S.d].up[S.u][i]:t(T.upazila), S.s?ST[S.s][i]:t(T.stage)];
   const steps=`<nav class="steps">`+names.map((x,k)=>`<button data-step="${k}" ${k===S.step?'aria-current="step"':''} class="${[S.d,S.u!=null,S.s][k]?'done':''}" ${(k===1&&!S.d)||(k===2&&S.u==null)?'disabled':''}>${n(k+1)}. ${x}</button>`).join('')+`</nav>`;
-  const note=`<div class="note"><p class="demo-warn">${t(T.warn)} ${S.sample==='live'?'':t(['রঙ ও মাত্রা নমুনা তথ্য।','Colours and levels are sample data.'])}</p>${failed?`<p class="err" role="alert">${t(['আজকের পূর্বাভাস আনা যায়নি। তথ্য না থাকা মানে ঝুঁকি কম নয়।','Today’s forecast could not be loaded. No data does not mean low risk.'])}</p>`:''}<p><a href="${BMD}" target="_blank" rel="noopener">${t(['বিএমডি সতর্কবার্তা','BMD warnings'])}</a><a href="${FFWC}" target="_blank" rel="noopener">${t(['এফএফডব্লিউসি সতর্কবার্তা','FFWC warnings'])}</a></p></div>`;
+  const note=`<div class="note"><p class="demo-warn">${t(T.warn)} ${S.sample==='live'?'':t(['রঙ ও মাত্রা নমুনা তথ্য।','Colours and levels are sample data.'])}</p>${errorBox()}<p><a href="${BMD}" target="_blank" rel="noopener">${t(['বিএমডি সতর্কবার্তা','BMD warnings'])}</a><a href="${FFWC}" target="_blank" rel="noopener">${t(['এফএফডব্লিউসি সতর্কবার্তা','FFWC warnings'])}</a></p></div>`;
   const q=(a,h)=>`<h2 class="q" tabindex="-1">${t(a)}</h2><p class="hint">${h}</p>`+note;
   if(S.step===0){
     const by={}; Object.keys(INFO).forEach(k=>(by[INFO[k].div]??=[]).push(k));
     const EN={'চট্টগ্রাম':'Chattogram','রাজশাহী':'Rajshahi','খুলনা':'Khulna','বরিশাল':'Barishal','সিলেট':'Sylhet','ঢাকা':'Dhaka','রংপুর':'Rangpur','ময়মনসিংহ':'Mymensingh'};
-    return steps+q(T.qd,t(T.hd))+Object.entries(by).map(([v,ks])=>`<h3>${i?EN[v]:v} ${t(['বিভাগ','division'])}</h3><div class="grid">`+ks.sort((a,b)=>dn(a).localeCompare(dn(b),i?'en':'bn')).map(k=>`<button data-d="${k}">${dn(k)}</button>`).join('')+`</div>`).join('');
+    return steps+q(T.qd,t(T.hd))+`<input id="find" type="search" autocomplete="off" placeholder="${t(['জেলার নাম লিখুন','Type a district name'])}" aria-label="${t(['জেলা খুঁজুন','Find a district'])}">`+Object.entries(by).map(([v,ks])=>`<h3>${i?EN[v]:v} ${t(['বিভাগ','division'])}</h3><div class="grid">`+ks.sort((a,b)=>dn(a).localeCompare(dn(b),i?'en':'bn')).map(k=>`<button data-d="${k}">${dn(k)}</button>`).join('')+`</div>`).join('');
   }
   if(S.step===1) return steps+q(T.qu,`${t(T.hu)} ${dn(S.d)}। ${t(['ফলাফল পুরো জেলার জন্য।','Results are for the whole district.'])}`)+`<div class="grid">`+INFO[S.d].up.map((u,k)=>`<button data-u="${k}">${u[i]}</button>`).join('')+`</div>`;
   if(S.step===2) return steps+q(T.qs,t(T.hs))+`<div class="grid">`+Object.entries(ST).map(([k,v])=>`<button class="stage" data-s="${k}">${plant(k)}<b>${v[i]}</b><small>${v[2+i]}</small></button>`).join('')+`</div>`;
@@ -208,10 +229,12 @@ function view(){
   return steps+tabs+`<section class="card ${l}">
     <div class="flag">${icon(l)}<div><h2 class="q" tabindex="-1">${t(LV[l])}</h2><p>${t(HN[hz])}, ${dn(S.d)}${tag()} · ${t(['পুরো জেলা','whole district'])}</p>${bars?`<div class="meter" aria-hidden="true">${[1,2,3].map(k=>`<i class="${k<=bars?'on':''}"></i>`).join('')}</div>`:''}</div></div>
     <p class="demo-warn">${t(T.warn)}${i?`<br><span lang="bn">${T.warn[0]}</span>`:''}</p>
+    ${S.sample==='live'?errorBox():''}
     ${timeline(hz,v)}
-    <div class="sec"><h3>${t(T.what)}</h3><ul class="todo">${actionsFor(hz,l,v.day).map(a=>`<li>${icon('check')}<span>${t(a)}</span></li>`).join('')}</ul><p class="tag">${t(T.ph)}</p></div>
+    <div class="sec"><h3>${t(T.what)}</h3><ul class="todo">${actionsFor(hz,l).map(a=>`<li>${icon('check')}<span>${t(a)}</span></li>`).join('')}</ul><p class="tag">${t(T.ph)}</p></div>
     <div class="sec"><h3>${t(T.when)}</h3><p>${when(v,hz)}</p></div>
     <div class="sec"><h3>${t(T.why)}</h3><p>${why(hz,['high','medium','low'].includes(l)?days(S.d,hz)[shown]:l,shown)}</p></div>
+    ${trust()}
     <div class="links"><a href="${BMD}" target="_blank" rel="noopener">${t(T.bmd)}</a><a href="${FFWC}" target="_blank" rel="noopener">${t(T.ffwc)}</a></div>
   </section>
   <div class="actions"><button data-say>${icon('speak')}${t(T.listen)}</button><button data-reset>${icon('again')}${t(T.again)}</button></div><p id="say" role="status"></p>`;
@@ -245,6 +268,7 @@ function render(focus){
 $('#body').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   const d=b.dataset;
+  if(d.retry!==undefined) return refresh();
   if(d.say!==undefined){
     const synth=window.speechSynthesis, code=S.lang?'en':'bn';
     const voice=synth?.getVoices().find(v=>v.lang.toLowerCase().startsWith(code));
@@ -259,8 +283,14 @@ $('#body').addEventListener('click',e=>{
   else if(d.step){S.step=+d.step;}
   else if(d.day){S.day=+d.day;render();$(`[data-day="${d.day}"]`).focus();return;}
   else if(d.hz){S.hz=d.hz;S.day=null;render();$(`[data-hz="${d.hz}"]`).focus();return;}
-  else if(d.reset!==undefined){Object.assign(S,{d:null,u:null,s:null,hz:null,day:null,step:0});}
+  else if(d.reset!==undefined){Object.assign(S,{d:null,u:null,s:null,hz:null,day:null,step:0,sample:'live'});}
   render(true);
+});
+$('#body').addEventListener('input',e=>{
+  if(e.target.id!=='find') return;
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('#body [data-d]').forEach(b=>{const p=INFO[b.dataset.d]; b.hidden=!(p.bn.includes(q)||p.en.toLowerCase().includes(q));});
+  document.querySelectorAll('#body h3').forEach(h=>h.hidden=![...h.nextElementSibling.children].some(b=>!b.hidden));
 });
 $('#lang').onclick=()=>{S.lang^=1;render();};
 $('#handle').onclick=()=>{$('#panel').classList.toggle('full');render();};
@@ -282,9 +312,22 @@ async function forecast(){
   // the box centre of these two falls outside the district, so use an interior point
   const INSIDE={"Jamalpur":{"lat":25.0,"lng":89.777},"Lalmonirhat":{"lat":26.122,"lng":89.164}};
   const at=names.map(k=>INSIDE[k]||layers[k].getBounds().getCenter());
-  const url='https://api.open-meteo.com/v1/forecast?daily=precipitation_sum,temperature_2m_max,wind_gusts_10m_max&forecast_days=3&timezone=Asia%2FDhaka'
+  const url='https://api.open-meteo.com/v1/forecast?models=gfs_seamless&daily=precipitation_sum,temperature_2m_max,wind_gusts_10m_max&forecast_days=3&timezone=Asia%2FDhaka'
     +`&latitude=${at.map(p=>p.lat.toFixed(2))}&longitude=${at.map(p=>p.lng.toFixed(2))}`;
   return parseForecast(await getJSON(url),names);
+}
+let busy=false;
+async function refresh(){
+  if(busy) return;
+  busy=true; failed=false; live=null;
+  const held=$('#body').contains(document.activeElement);
+  try{
+    live=await forecast(); fetched=new Date();
+    run=await getJSON('https://api.open-meteo.com/data/ncep_gfs013/static/meta.json').then(m=>new Date(m.last_run_initialisation_time*1000)).catch(()=>null);
+  }catch(e){console.error(e);failed=true;}
+  busy=false; render();
+  if(held) $('#body .q')?.focus({preventScroll:true});
+  $('#live').textContent=failed?t(['পূর্বাভাস আনা যায়নি।','The forecast could not be loaded.']):t(['পূর্বাভাস হালনাগাদ হয়েছে।','Forecast updated.']);
 }
 (async function start(){
   try{
@@ -298,6 +341,8 @@ async function forecast(){
   if(INFO[saved.d]){S.d=saved.d;S.step=1;
     if(INFO[S.d].up[saved.u]){S.u=saved.u;S.step=2;if(ST[saved.s]){S.s=saved.s;S.step=3;}}}
   render();
-  try{live=await forecast();}catch(e){console.error(e);failed=true;}
-  render();
+  await refresh();
+  const check=()=>{if(live&&live.days[0]!==iso(new Date())) refresh();};
+  setInterval(check,600000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) check();});
 })();

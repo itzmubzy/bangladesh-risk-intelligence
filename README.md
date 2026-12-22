@@ -2,7 +2,7 @@
 
 Hazard warnings for Bangladeshi rice farmers, in Bangla.
 
-**[Open the demo](https://kmmubin.me/bangladesh-risk-intelligence/)**: pick a district, upazila and rice stage to see low, medium or high risk for the next 3 days (haor flood, heavy rain, cyclone wind, heat), with what to do, when and why.
+**[Open the demo](https://kmmubin.me/bangladesh-risk-intelligence/)**: pick a district, upazila and rice stage to see low, medium or high risk for the next 3 days (haor flood, heavy rain, high wind, heat), with what to do, when and why.
 
 > The risk rule is **untested** and the advice is placeholder text. It is not an official warning. Results are per district.
 

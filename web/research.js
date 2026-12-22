@@ -91,7 +91,7 @@ async function json(url) {
 
 async function forecast() {
   const places = Object.values(DISTRICTS);
-  const result = await json("https://api.open-meteo.com/v1/forecast?daily=precipitation_sum&forecast_days=3&timezone=Asia%2FDhaka"
+  const result = await json("https://api.open-meteo.com/v1/forecast?models=gfs_seamless&daily=precipitation_sum&forecast_days=3&timezone=Asia%2FDhaka"
     + `&latitude=${places.map((p) => p.at[0])}&longitude=${places.map((p) => p.at[1])}`);
   return { days: result[0].daily.time, mm: result.map((r) => r.daily.precipitation_sum) };
 }

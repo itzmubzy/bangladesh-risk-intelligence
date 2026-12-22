@@ -19,7 +19,7 @@ To see warnings outside the season, open "Preview a sample" (নমুনা দ
 | 3 | Rice stages: seedling, tillering, flowering, mature (80% ripe) | Rice only | |
 | 4 | Haor flood risk (Sunamganj, Netrokona, Habiganj; 15 March to 15 May) | Uses district rain only, not upstream rain in India or river levels | |
 | 5 | Heavy rain risk | Medium from 44 mm a day, high from 89 mm | |
-| 6 | Cyclone wind risk | Forecast gusts only: medium from 40 km/h, high from 62; no cyclone track or storm surge | |
+| 6 | High wind risk | Forecast gusts only: medium from 40 km/h, high from 62; no cyclone track or storm surge | |
 | 7 | Heat stress risk | Medium from 33 °C, high from 35 °C | |
 | 8 | Result card: what to do, when and why | Advice is placeholder text | |
 | 9 | 3-day timeline showing the time left to act | 3 days only | |

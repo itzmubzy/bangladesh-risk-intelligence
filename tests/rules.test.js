@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { levelOf, dayLevels, verdict, headline, parseForecast } = require("../web/rules.js");
+const { levelOf, dayLevels, verdict, headline, parseForecast, unsafeDay } = require("../web/rules.js");
 
 const APRIL = ["2026-04-10", "2026-04-11", "2026-04-12"];
 
@@ -42,4 +42,12 @@ test("forecast is matched to districts, short answers are rejected", () => {
   assert.deepStrictEqual(got.days, APRIL);
   assert.deepStrictEqual(got.by.Bogura, { rain: [1, 2, 3], heat: [30, 31, 32], wind: [9, 8, 7] });
   assert.throws(() => parseForecast([one], ["Dhaka", "Bogura"]));
+});
+
+test("first day when rain or wind makes the field unsafe", () => {
+  const w = (rain, wind) => ({ rain, wind });
+  assert.strictEqual(unsafeDay(w([100, 0, 0], [10, 10, 10]), APRIL, "Dhaka"), 0);
+  assert.strictEqual(unsafeDay(w([0, 0, 0], [20, 45, 70]), APRIL, "Dhaka"), 1);
+  assert.strictEqual(unsafeDay(w([0, 0, 43], [39, 0, 0]), APRIL, "Dhaka"), -1);
+  assert.strictEqual(unsafeDay(null, APRIL, "Dhaka"), -1);
 });

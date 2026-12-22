@@ -115,3 +115,7 @@ em.low,em.medium,em.high,em.nodata,em.offseason,em.notapplicable{background:var(
 .act{margin:0;padding:6px 14px;background:#2743c9;color:#fff;font-weight:600;line-height:1.35}
 .err{margin:6px 0 0;padding:5px 10px;border:2px solid var(--high);border-radius:8px;font-size:15px}
 noscript p{position:fixed;z-index:2000;inset:10px 10px auto;margin:0;padding:12px;background:#fff1c2;border:2px solid #10262e}
+#find{width:100%;min-height:44px;font:inherit;border:2px solid var(--line);border-radius:10px;padding:6px 12px;margin-bottom:4px}
+.grid button[hidden],h3[hidden]{display:none}
+.trust dl{display:grid;grid-template-columns:auto 1fr;gap:0 12px;margin:4px 0;font-size:15px}
+.trust dt{color:var(--soft)}.trust dd{margin:0}
