@@ -219,7 +219,7 @@ title: The Daily Star, "Hill water from across border floods Sunamganj boro fiel
 url: https://www.thedailystar.net/news-detail-179011
 accessed: 2026-12-22
 covers: published 24 March 2011; refers back to 2010
-notes: Says most Sunamganj haor crop fields went under water from 25 March to 20 April 2010. Secondhand, a year later, and not confirmed by the 27 March 2010 satellite view, so not used to narrow an onset.
+notes: Reports over 10,000 acres of standing Boro submerged in Sunamganj in the three days before publication (used for event F004). Also says most Sunamganj haor crop fields went under water from 25 March to 20 April 2010. Secondhand, a year later, and not confirmed by the 27 March 2010 satellite view, so not used to narrow an onset.
 
 ## S016
 type: report

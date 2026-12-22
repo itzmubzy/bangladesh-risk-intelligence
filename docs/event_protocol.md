@@ -33,6 +33,10 @@ Fixed before the years other than 2010 and 2014 were measured. `study/satellite.
 - A season is flood-free by satellite when no usable view from 26 March to 15 May shows new water, usable views are never more than 10 days apart, and the last one is on or after 10 May.
 - A flood onset range runs from the day after the last usable view without new water to the first usable view with it. New water must appear in two usable views.
 
+### Change made after seeing the first results
+
+The first run (`satellite_screening_first_run.txt`) missed known floods (2011), showed some dry views that were really sun glare or missed water, and flagged late-season water in most years that may be normal haor filling. So the satellite measure is **screening only**: it suggests dates. A flood onset is recorded only after the last dry and first wet views are checked by eye with district borders drawn, or from a dated source. `boro_inundation=yes` needs a source on crops. `no_flood` needs a season checked by eye with no contrary report, or an FFWC statement. The thresholds were not tuned.
+
 ## Regional floods
 
 Sort by `earliest_onset`; a flood starting within 7 days of the previous one shares its `regional_id`. An ID is never reused across years.
