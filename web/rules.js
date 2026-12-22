@@ -1,7 +1,7 @@
 // Demo rules, untested against real events. Shared by the page and tests/rules.test.js.
 const HAOR = ["Sunamganj", "Netrakona", "Habiganj"];
 const HZ = ["flood", "rain", "wind", "heat", "air"]; // also the tie order for the headline hazard
-const LIMITS = { flood: [89, 44], rain: [89, 44], heat: [40, 37], wind: [62, 40], air: [151, 101] }; // [high, medium]
+const LIMITS = { flood: [89, 44], rain: [89, 44], heat: [35, 33], feels: [40, 37], wind: [62, 40], air: [151, 101] }; // [high, medium]
 
 function levelOf(hz, value, date, district) {
   if (hz === "flood") {
@@ -17,6 +17,9 @@ function levelOf(hz, value, date, district) {
 const valuesFor = (hz, weather) => weather?.[hz === "flood" ? "rain" : hz];
 
 function dayLevels(hz, weather, dates, district) {
+  // heat: the worse of air temperature (dry heat) and feels-like (humid heat)
+  if (hz === "heat") return dates.map((date, i) => verdict([
+    levelOf("heat", weather?.heat?.[i], date, district), levelOf("feels", weather?.feels?.[i], date, district)]).level);
   return dates.map((date, i) => levelOf(hz, valuesFor(hz, weather)?.[i], date, district));
 }
 
@@ -60,7 +63,7 @@ function parseForecast(result, names) {
   const by = {};
   names.forEach((name, i) => {
     const d = result[i].daily;
-    by[name] = { rain: d.precipitation_sum, heat: d.apparent_temperature_max, wind: d.wind_gusts_10m_max };
+    by[name] = { rain: d.precipitation_sum, heat: d.temperature_2m_max, feels: d.apparent_temperature_max, wind: d.wind_gusts_10m_max };
   });
   return { days: result[0].daily.time, by };
 }
@@ -73,6 +76,15 @@ function openingHazard(levelsOf) {
     if (hz) return hz;
   }
   return "rain";
+}
+
+// The day the home page opens on: the first with any district high, else medium, else today.
+function openingDay(byDistrict) {
+  for (const level of ["high", "medium"]) {
+    const day = [0, 1, 2].find((i) => byDistrict.some((levels) => levels[i] === level));
+    if (day !== undefined) return day;
+  }
+  return 0;
 }
 
 // US AQI bands above "high" that need stronger advice.
@@ -88,4 +100,4 @@ function mergeSaved(saved, district, lang) {
   return next;
 }
 
-if (typeof module !== "undefined") module.exports = { HAOR, HZ, levelOf, dayLevels, verdict, headline, valuesFor, unsafeDay, addAir, parseForecast, openingHazard, airTier, mergeSaved };
+if (typeof module !== "undefined") module.exports = { HAOR, HZ, levelOf, dayLevels, verdict, headline, valuesFor, unsafeDay, addAir, parseForecast, openingHazard, openingDay, airTier, mergeSaved };

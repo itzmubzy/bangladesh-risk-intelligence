@@ -10,7 +10,7 @@ async function loadForecast(names) {
   const points = await getJSON("points.json"); // same points as the daily archive
   const where = `&forecast_days=3&timezone=Asia%2FDhaka&latitude=${names.map((n) => points[n][0])}&longitude=${names.map((n) => points[n][1])}`;
   const result = parseForecast(await getJSON("https://api.open-meteo.com/v1/forecast?models=gfs_seamless"
-    + "&daily=precipitation_sum,apparent_temperature_max,wind_gusts_10m_max" + where), names);
+    + "&daily=precipitation_sum,temperature_2m_max,apparent_temperature_max,wind_gusts_10m_max" + where), names);
   return Object.assign(result, { where, airState: "loading" });
 }
 

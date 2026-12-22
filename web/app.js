@@ -88,7 +88,7 @@ const dayName=i=>t([['আজ','Today'],['আগামীকাল','Tomorrow'],[
 const dateText=d=>new Date(d+'T00:00:00').toLocaleDateString(S.lang?'en-GB':'bn-BD',{day:'numeric',month:'short'});
 
 // sample forecasts, fed through the same rules as the live one
-const W={high:{rain:[12,102,40],heat:[39,42,40],wind:[30,46,35],air:[120,165,140]},medium:{rain:[10,52,8],heat:[36,38,35],wind:[25,46,20],air:[90,120,80]},low:{rain:[4,12,0],heat:[29,30,29],wind:[22,18,20],air:[40,60,55]},nodata:null};
+const W={high:{rain:[12,102,40],heat:[33,36,34],feels:[38,42,39],wind:[30,46,35],air:[120,165,140]},medium:{rain:[10,52,8],heat:[31,34,30],feels:[36,38,35],wind:[25,46,20],air:[90,120,80]},low:{rain:[4,12,0],heat:[29,30,29],feels:[33,34,33],wind:[22,18,20],air:[40,60,55]},nodata:null};
 function weather(k){
   if(S.sample==='live') return live?live.by[k]:null;
   if(S.sample==='nodata') return null;
@@ -153,15 +153,17 @@ function fit(){
 function pickDistrict(k){ if(S.d!==k){S.d=k;S.u=null;} S.hz=null;S.day=null;S.step=1; render(true); }
 
 const UNIT={air:['AQI','AQI'],rain:['মিমি','mm'],flood:['মিমি','mm'],heat:['° সে.','°C'],wind:['কিমি/ঘ.','km/h']};
-const value=(hz,i)=>{const v=valuesFor(hz,weather(S.d))?.[i];return typeof v==='number'?`${n(Math.floor(v*10)/10)} ${t(UNIT[hz])}`:'—';};
+const value=(hz,i)=>{const v=valuesFor(hz,weather(S.d))?.[i];const f=hz==='heat'?weather(S.d)?.feels?.[i]:null, num=x=>n(Math.floor(x*10)/10);
+  return typeof v==='number'?`${num(v)} ${t(UNIT[hz])}`+(typeof f==='number'?` (${t(['অনুভূত','feels like'])} ${num(f)})`:''):'—';};
 function why(hz,lv,day){
   if(lv==='nodata') return S.sample==='live'&&!failed&&(!live||(hz==='air'&&live.airState==='loading'))?t(['পূর্বাভাস আনা হচ্ছে…','Loading the forecast…']):t(['পূর্বাভাসের তথ্য পাওয়া যায়নি।','The forecast could not be read.']);
   if(lv==='offseason') return t(['তারিখটি হাওর বন্যার মৌসুমের বাইরে।','The date is outside the haor flood season.']);
   if(lv==='notapplicable') return t(['আপনার জেলা এই তিন হাওর জেলার মধ্যে নেই।','Your district is not one of these three haor districts.']);
   const [high,medium]=LIMITS[hz].map(n);
-  const what={flood:['বৃষ্টি','rain'],rain:['বৃষ্টি','rain'],heat:['অনুভূত সর্বোচ্চ তাপমাত্রা','feels-like top temperature'],wind:['দমকা হাওয়া','wind gust'],air:['বায়ুমান সূচক','air quality index']}[hz];
+  const what={flood:['বৃষ্টি','rain'],rain:['বৃষ্টি','rain'],heat:['সর্বোচ্চ তাপমাত্রা','top temperature'],wind:['দমকা হাওয়া','wind gust'],air:['বায়ুমান সূচক','air quality index']}[hz];
   const text=S.lang?`${dayName(day)}: ${what[1]} ${value(hz,day)}. High from ${high}, medium from ${medium}.`
     :`${dayName(day)}: ${what[0]} ${value(hz,day)}। ${high} বা তার বেশি হলে বেশি ঝুঁকি, ${medium} বা তার বেশি হলে মাঝারি।`;
+  if(hz==='heat') return text+' '+t([`অনুভূত তাপমাত্রা ${n(LIMITS.feels[0])} বা ${n(LIMITS.feels[1])} হলেও একই ঝুঁকি ধরা হয়।`,`Feels-like from ${LIMITS.feels[0]} is also high, from ${LIMITS.feels[1]} medium.`]);
   return hz==='flood'?text+' '+t(['শুধু জেলার বৃষ্টি দেখা হয়েছে। হাওরের বন্যা প্রায়ই উজানের (ভারতের) বৃষ্টি থেকে আসে, যা এখানে ধরা হয়নি।','Only rain in the district is checked. Haor floods often start with rain upstream in India, which is not included.']):text;
 }
 // days left to work: the hazard's worst day, or the first unsafe day if that comes sooner
@@ -189,7 +191,7 @@ const SAFE=[['বৃষ্টি বা বাতাস না কমা পর�
 const clock=d=>d.toLocaleString(S.lang?'en-GB':'bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function trust(hz){
   const unknown=t(['জানা যায়নি','Unknown']), w=weather(S.d);
-  const complete=w&&(hz==='air'?['air']:['rain','heat','wind']).every(k=>w[k]?.length===3&&w[k].every(x=>typeof x==='number'));
+  const complete=w&&(hz==='air'?['air']:['rain','heat','feels','wind']).every(k=>w[k]?.length===3&&w[k].every(x=>typeof x==='number'));
   const rows=S.sample!=='live'?[[['উৎস','Source'],t(['নমুনা তথ্য, কোনো পূর্বাভাস নয়','Sample data, not a forecast'])]]:[
     [['উৎস','Source'],'Open-Meteo'],
     [['মডেল','Model'],hz==='air'?t(['CAMS গ্লোবাল, প্রায় ৪৫ কিমি; মাপা নয়, হিসাব করা','CAMS global, about 45 km; modelled, not measured']):'NOAA GFS'],
@@ -267,7 +269,11 @@ function render(focus){
   $('#panel').classList.toggle('pick',S.step<3);
   $('#panel').classList.toggle('stages',S.step===2);
   const top=$('#body').scrollTop;
+  // a late forecast or air answer must not wipe what is being typed in the district search
+  const typed=focus?'':$('#find')?.value, typing=document.activeElement?.id==='find';
   $('#body').innerHTML=view()+credit(); $('#body').scrollTop=focus?0:top;
+  if(typed&&$('#find')){$('#find').value=typed;$('#find').dispatchEvent(new Event('input',{bubbles:true}));}
+  if(typing&&!focus) $('#find')?.focus({preventScroll:true});
   paintMap(); fit();
   store.set({d:S.d,u:S.u,s:S.s,lang:i?'en':'bn'});
   if(focus){

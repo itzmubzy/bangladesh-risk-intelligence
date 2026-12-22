@@ -15,7 +15,7 @@ const DO={
  heat:{high:[['দুপুরের রোদে বাইরে যাবেন না।','Avoid the midday sun.'],['পানি পান করুন; শিশু ও বয়স্কদের খেয়াল রাখুন।','Drink water; look after children and older people.'],['কেউ অজ্ঞান হলে বা আবোল-তাবোল বললে তার শরীর ঠান্ডা করুন, ৯৯৯-এ ফোন করুন।','If someone faints or is confused, cool them and call 999.']],medium:[['পানি পান করুন, ছায়ায় বিশ্রাম নিন।','Drink water and rest in shade.']]},
  flood:{high:[['হাওর ও নদীর পাড় থেকে দূরে থাকুন।','Stay away from haor and river banks.'],['জরুরি জিনিস উঁচু জায়গায় রাখুন।','Move essentials to higher ground.']],medium:[['পানির খবর রাখুন।','Keep watching the water.']]}};
 const CALM={low:[['এই পূর্বাভাসে বড় ঝুঁকি দেখা যাচ্ছে না।','This forecast shows no major risk.']],nodata:[['ঝুঁকি কম বলে ধরে নেবেন না।','Do not assume the risk is low.']],offseason:[['১৫ মার্চ থেকে ১৫ মে পর্যন্ত দেখা হয়।','Checked from 15 March to 15 May.']],notapplicable:[['এই জেলায় পরীক্ষা করা হয়নি; এর মানে নিরাপদ নয়।','Not checked here; this does not mean safe.']]};
-const SAMPLE=i=>[{rain:[12,102,40],heat:[31,36,34],wind:[20,46,30],air:[90,120,80]},{rain:[50,8,0],heat:[34,33,30],wind:[65,30,20],air:[165,155,110]},{rain:[3,0,6],heat:[29,30,31],wind:[15,18,22],air:[40,60,50]}][i%3];
+const SAMPLE=i=>[{rain:[12,102,40],heat:[31,36,34],feels:[35,42,38],wind:[20,46,30],air:[90,120,80]},{rain:[50,8,0],heat:[34,33,30],feels:[38,37,33],wind:[65,30,20],air:[165,155,110]},{rain:[3,0,6],heat:[29,30,31],feels:[32,33,34],wind:[15,18,22],air:[40,60,50]}][i%3];
 const names=()=>Object.keys(INFO);
 const iso=d=>d.toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'});
 const dates=()=>sample?['2026-04-10','2026-04-11','2026-04-12']:live?live.days:[0,1,2].map(i=>iso(new Date(Date.now()+i*864e5)));
@@ -27,7 +27,7 @@ const COLORS={high:'#b3261e',medium:'#f6b93b',low:'#cfe8d6',nodata:'#cbd5e1',off
 const MISS=['এই পূর্বাভাস অনেক ভারী বৃষ্টি ধরতে পারে না। “কম” মানে ভারী বৃষ্টি হবে না, তা নয়।','This forecast misses many heavy-rain days. “Low” does not mean heavy rain is unlikely.'];
 const NOTE={rain:MISS,flood:['উজানের বৃষ্টি দেখা হয়নি, আর পূর্বাভাস অনেক ভারী বৃষ্টি ধরতে পারে না। “কম” মানে নিরাপদ নয়।','Upstream rain is not checked and the forecast misses many heavy-rain days. “Low” does not mean safe.'],
  wind:['জলোচ্ছ্বাস বা ঘূর্ণিঝড়ের পথ দেখা হয়নি।','Storm surge and cyclone tracks are not checked.'],
- heat:['অনুভূত তাপমাত্রা দেখানো হচ্ছে। “কম” হলেও গরমে অসুস্থ হওয়া সম্ভব; সীমাগুলো পরীক্ষামূলক।','Feels-like temperature. Heat can still make people ill when this says low; the limits are untested.'],
+ heat:['তাপমাত্রা / অনুভূত তাপমাত্রা দেখানো হচ্ছে; যেটি খারাপ, সেটি ধরা হয়। “কম” হলেও গরমে অসুস্থ হওয়া সম্ভব; সীমাগুলো পরীক্ষামূলক।','Air temperature / feels-like are shown; the worse one counts. Heat can still make people ill when this says low; the limits are untested.'],
  air:['CAMS মডেলের হিসাব, মাপা নয়। “কম” মানে বাতাস পরিষ্কার নয়; ধূলিকণার হিসাব ২৪ ঘণ্টার গড়, তাই অল্প সময়ের বেশি দূষণ ধরা নাও পড়তে পারে।','A CAMS model estimate, not a measurement. “Low” is not clean air; particles are averaged over 24 hours, so short spikes can be hidden.']};
 const AIR_MORE={201:['খুব খারাপ বাতাস: সবাই বাইরের ভারী কাজ ও ব্যায়াম বন্ধ রাখুন; বাইরে N95 বা KN95 মাস্ক পরুন।','Very unhealthy air: everyone should stop heavy work and exercise outdoors; wear an N95 or KN95 mask.'],301:['বিপজ্জনক বাতাস: সবাই যতটা সম্ভব ঘরের ভেতরে থাকুন।','Hazardous air: everyone should stay indoors as much as possible.']};
 function card(k,h){
@@ -37,11 +37,11 @@ function card(k,h){
   if(h==='rain'&&v.level==='low') tips=[...tips,['মেঘের ডাক শুনলে ঘরে যান।','Go indoors if you hear thunder.']];
   const note=['offseason','notapplicable'].includes(v.level)?null:NOTE[h];
   return `<article class="hz ${v.level}"><h4>${t(HN[h])}</h4><span class="tag">${t(LV[v.level])}${v.day>=0?' · '+t(DAYS[v.day]):''}</span>
-  <div class="days">${[0,1,2].map(i=>`<div>${t(DAYS[i])}<br><b>${['offseason','notapplicable'].includes(all[i])||typeof w?.[i]!=='number'?'—':num(w[i])+' '+t(UNIT[h])}</b></div>`).join('')}</div>
+  <div class="days">${[0,1,2].map(i=>`<div>${t(DAYS[i])}<br><b>${['offseason','notapplicable'].includes(all[i])||typeof w?.[i]!=='number'?'—':num(w[i])+(h==='heat'&&typeof weather(k).feels?.[i]==='number'?'° / '+num(weather(k).feels[i]):'')+' '+t(UNIT[h])}</b></div>`).join('')}</div>
   <ul>${tips.map(x=>`<li>${t(x)}</li>`).join('')}</ul>${note?`<p class="caveat">${t(note)}</p>`:''}</article>`;
 }
 function render(){
-  const f=document.activeElement, keep=f?.dataset?.d?`[data-d="${f.dataset.d}"]`:f?.dataset?.h?`[data-h="${f.dataset.h}"]`:f?.dataset?.day?`[data-day="${f.dataset.day}"]`:null;
+  const f=document.activeElement, keep=f?.dataset?.d?`[data-d="${f.dataset.d}"]`:f?.dataset?.h?`#hazards [data-h="${f.dataset.h}"]`:f?.dataset?.day?`#days [data-day="${f.dataset.day}"]`:null;
   draw();
   if(keep) $(keep)?.focus({preventScroll:true});
 }
@@ -60,7 +60,8 @@ function draw(){
   if(!sample&&live?.airState==='loading') $('#status').innerHTML+=` · ${t(['বায়ুর তথ্য আসছে…','loading air data…'])}`;
   if(!sample&&live?.airState==='failed') $('#status').innerHTML+=` · ${t(['বায়ু দূষণের তথ্য আনা যায়নি','Air pollution data not loaded'])} <button id="retryair">${t(['আবার চেষ্টা করুন','Try again'])}</button>`;
   // high risk in a hazard the map is not showing must not stay hidden
-  const also=['wind','flood','rain','heat'].filter(h=>h!==hz).map(h=>{
+  const also=['wind','flood','rain','heat'].map(h=>{
+    if(h===hz&&names().some(k=>levels(k,h)[day]==='high')) return '';
     const hit=names().filter(k=>levels(k,h).includes('high'));
     if(!hit.length) return '';
     const first=Math.min(...hit.map(k=>levels(k,h).indexOf('high')));
@@ -101,10 +102,15 @@ document.addEventListener('click',e=>{
   if(d.d) return pick(d.d);
   if(b.id==='retry') return refresh();
   if(b.id==='retryair') return getAir();
-  if(d.h){hz=d.h;chosen=true;if(d.day) day=+d.day;} else if(d.day) day=+d.day; else if(b.id==='lang'){lang=lang==='bn'?'en':'bn';save();} else if(b.id==='sample') sample=!sample; else return;
+  if(d.h){hz=d.h;chosen=true;if(d.day) day=+d.day;} else if(d.day){day=+d.day;chosen=true;} else if(b.id==='lang'){lang=lang==='bn'?'en':'bn';save();} else if(b.id==='sample') sample=!sample; else return;
   render();
 });
 $('#find').addEventListener('input',()=>{if(INFO) render();});
+// until the visitor chooses, show the most urgent hazard on the day it is urgent
+function openOnDanger(){
+  if(chosen) return;
+  hz=worstHazard(); day=openingDay(names().map(k=>levels(k,hz)));
+}
 // open on the hazard that needs most attention today, unless the visitor already chose one
 function worstHazard(){
   return openingHazard(h=>names().flatMap(k=>levels(k,h)));
@@ -113,7 +119,7 @@ let busy=false;
 async function refresh(){
   if(busy) return;
   busy=true; failed=false; live=null; render();
-  try{live=await loadForecast(GEO.features.map(f=>f.properties.name)); fetched=new Date(); if(!chosen) hz=worstHazard();}
+  try{live=await loadForecast(GEO.features.map(f=>f.properties.name)); fetched=new Date(); openOnDanger();}
   catch(e){console.error(e);failed=true;}
   busy=false; render();
   if(live) await getAir();
@@ -122,7 +128,7 @@ async function getAir(){
   const mine=live, done=loadAir(mine,GEO.features.map(f=>f.properties.name));
   render(); await done;
   if(mine!==live) return;
-  if(!chosen) hz=worstHazard();
+  openOnDanger();
   render();
 }
 (async()=>{

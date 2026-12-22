@@ -1,12 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { levelOf, dayLevels, verdict, headline, parseForecast, unsafeDay, addAir, openingHazard, airTier, mergeSaved } = require("../web/rules.js");
+const { levelOf, dayLevels, verdict, headline, parseForecast, unsafeDay, addAir, openingHazard, openingDay, airTier, mergeSaved } = require("../web/rules.js");
 
 const APRIL = ["2026-04-10", "2026-04-11", "2026-04-12"];
 
 test("thresholds", () => {
   for (const [hz, value, want] of [["rain", 43.9, "low"], ["rain", 44, "medium"], ["rain", 89, "high"],
-    ["heat", 36.9, "low"], ["heat", 37, "medium"], ["heat", 40, "high"],
+    ["heat", 32.9, "low"], ["heat", 33, "medium"], ["heat", 35, "high"],
+    ["feels", 36.9, "low"], ["feels", 37, "medium"], ["feels", 40, "high"],
     ["wind", 39.9, "low"], ["wind", 40, "medium"], ["wind", 62, "high"]])
     assert.strictEqual(levelOf(hz, value, "2026-04-01", "Dhaka"), want, `${hz} ${value}`);
 });
@@ -37,10 +38,10 @@ test("headline hazard prefers danger, then missing data", () => {
 });
 
 test("forecast is matched to districts, short answers are rejected", () => {
-  const one = { daily: { time: APRIL, precipitation_sum: [1, 2, 3], apparent_temperature_max: [30, 31, 32], wind_gusts_10m_max: [9, 8, 7] } };
+  const one = { daily: { time: APRIL, precipitation_sum: [1, 2, 3], temperature_2m_max: [30, 31, 32], apparent_temperature_max: [35, 36, 37], wind_gusts_10m_max: [9, 8, 7] } };
   const got = parseForecast([one, one], ["Dhaka", "Bogura"]);
   assert.deepStrictEqual(got.days, APRIL);
-  assert.deepStrictEqual(got.by.Bogura, { rain: [1, 2, 3], heat: [30, 31, 32], wind: [9, 8, 7] });
+  assert.deepStrictEqual(got.by.Bogura, { rain: [1, 2, 3], heat: [30, 31, 32], feels: [35, 36, 37], wind: [9, 8, 7] });
   assert.throws(() => parseForecast([one], ["Dhaka", "Bogura"]));
 });
 
@@ -90,4 +91,19 @@ test("handing over to the farmer view keeps the saved upazila and rice stage", (
   assert.deepStrictEqual(mergeSaved(saved, "Bogura", "en"), { d: "Bogura", u: 3, s: "mature", lang: "en" });
   assert.deepStrictEqual(mergeSaved(saved, "Dhaka", "bn"), { d: "Dhaka", u: null, s: "mature", lang: "bn" });
   assert.deepStrictEqual(mergeSaved(saved, null, "en"), { d: "Bogura", u: 3, s: "mature", lang: "en" });
+});
+
+test("heat takes the worse of air and feels-like temperature", () => {
+  const got = (heat, feels) => dayLevels("heat", { heat: [heat], feels: [feels] }, ["2026-04-10"], "Dhaka")[0];
+  assert.strictEqual(got(38, 36), "high");   // dry heat
+  assert.strictEqual(got(31, 41), "high");   // humid heat
+  assert.strictEqual(got(30, 38), "medium");
+  assert.strictEqual(got(30, 30), "low");
+  assert.strictEqual(got(30, null), "nodata");
+});
+
+test("the page opens on the day the danger is", () => {
+  assert.strictEqual(openingDay([["low", "low", "low"], ["medium", "high", "low"]]), 1);
+  assert.strictEqual(openingDay([["low", "low", "medium"]]), 2);
+  assert.strictEqual(openingDay([["low", "nodata", "low"]]), 0);
 });
