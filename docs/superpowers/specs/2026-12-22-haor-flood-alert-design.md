@@ -44,7 +44,7 @@ The website shows the same rule running on today's forecast.
 | Districts | Sunamganj, Netrokona, Habiganj |
 | Crop | Boro rice |
 | Hazard | Flash flood before harvest |
-| Season | 15 March to 31 May |
+| Season | 15 March to 15 May (was 31 May until the Step 0 pilot) |
 | Stages | growing, flowering, ripening (under 80%), ripe (80% or more). **The user picks the stage**; the site never estimates it |
 
 The three districts are a pilot: neighbouring haor districts with reported Boro flood damage. Step 0 must confirm the evidence for each. They are not claimed to be the most exposed.

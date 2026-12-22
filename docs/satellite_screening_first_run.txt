@@ -1,0 +1,78 @@
+Sunamganj 2000 flood 2000-04-23 2000-05-06
+Sunamganj 2001 flood 2001-05-02 2001-05-03
+Sunamganj 2002 flood 2002-04-24 2002-04-27
+Sunamganj 2003 flood 2003-05-11 2003-05-11
+Sunamganj 2004 flood 2004-04-09 2004-04-20
+Sunamganj 2005 flood 2005-04-26 2005-04-27
+Sunamganj 2006 flood 2006-05-06 2006-05-09
+Sunamganj 2007 flood 2007-04-29 2007-04-29
+Sunamganj 2008 unknown  
+Sunamganj 2009 flood 2009-05-13 2009-05-15
+Sunamganj 2010 flood 2010-04-07 2010-04-07
+Sunamganj 2011 unknown  
+Sunamganj 2012 flood 2012-04-28 2012-05-03
+Sunamganj 2013 flood 2013-05-04 2013-05-12
+Sunamganj 2014 unknown  
+Sunamganj 2015 flood 2015-04-25 2015-04-27
+Sunamganj 2016 flood 2016-04-18 2016-04-22
+Sunamganj 2017 flood 2017-03-28 2017-04-07
+Sunamganj 2018 flood 2018-05-13 2018-05-13
+Sunamganj 2019 flood 2019-05-07 2019-05-07
+Sunamganj 2021 no_flood  
+Sunamganj 2022 flood 2022-04-19 2022-04-19
+Sunamganj 2023 unknown  
+Sunamganj 2024 flood 2024-05-08 2024-05-09
+Sunamganj 2025 unknown  
+Sunamganj 2026 flood 2026-04-24 2026-05-04
+Netrokona 2000 flood 2000-05-05 2000-05-06
+Netrokona 2001 flood 2001-05-13 2001-05-14
+Netrokona 2002 flood 2002-04-28 2002-05-03
+Netrokona 2003 unknown  
+Netrokona 2004 flood 2004-04-09 2004-04-22
+Netrokona 2005 flood 2005-05-11 2005-05-11
+Netrokona 2006 unknown  
+Netrokona 2007 unknown  
+Netrokona 2008 no_flood  
+Netrokona 2009 no_flood  
+Netrokona 2010 flood 2010-04-23 2010-04-25
+Netrokona 2011 no_flood  
+Netrokona 2012 flood 2012-05-04 2012-05-05
+Netrokona 2013 flood 2013-05-06 2013-05-12
+Netrokona 2014 no_flood  
+Netrokona 2015 flood 2015-05-05 2015-05-06
+Netrokona 2016 flood 2016-04-25 2016-04-29
+Netrokona 2017 flood 2017-04-08 2017-04-10
+Netrokona 2018 flood 2018-05-13 2018-05-13
+Netrokona 2019 unknown  
+Netrokona 2021 no_flood  
+Netrokona 2022 unknown  
+Netrokona 2023 unknown  
+Netrokona 2024 no_flood  
+Netrokona 2025 no_flood  
+Netrokona 2026 flood 2026-04-24 2026-05-04
+Habiganj 2000 flood 2000-05-01 2000-05-07
+Habiganj 2001 flood 2001-05-13 2001-05-13
+Habiganj 2002 flood 2002-05-05 2002-05-07
+Habiganj 2003 no_flood  
+Habiganj 2004 flood 2004-04-28 2004-04-28
+Habiganj 2005 no_flood  
+Habiganj 2006 unknown  
+Habiganj 2007 unknown  
+Habiganj 2008 no_flood  
+Habiganj 2009 unknown  
+Habiganj 2010 flood 2010-05-06 2010-05-07
+Habiganj 2011 unknown  
+Habiganj 2012 flood 2012-05-04 2012-05-05
+Habiganj 2013 unknown  
+Habiganj 2014 unknown  
+Habiganj 2015 flood 2015-05-04 2015-05-04
+Habiganj 2016 flood 2016-05-07 2016-05-08
+Habiganj 2017 flood 2017-04-12 2017-04-12
+Habiganj 2018 flood 2018-05-12 2018-05-12
+Habiganj 2019 no_flood  
+Habiganj 2021 no_flood  
+Habiganj 2022 unknown  
+Habiganj 2023 unknown  
+Habiganj 2024 no_flood  
+Habiganj 2025 no_flood  
+Habiganj 2026 flood 2026-04-27 2026-05-04

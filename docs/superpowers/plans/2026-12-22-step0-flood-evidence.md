@@ -15,7 +15,7 @@
 - **Do not look up rainfall or forecast data while compiling evidence, and do not date an onset from a mention of rain.**
 - No forecasting, threshold or website code in this plan.
 - Districts: `Sunamganj`, `Netrokona`, `Habiganj`.
-- Season: 15 March to 31 May. Years: 2000–2019 and 2021–2026 (78 district-season rows).
+- Season: 15 March to 15 May (changed after the pilot). Years: 2000–2019 and 2021–2026 (78 district-season rows).
 - A flood is flash-flood water entering **unharvested** Boro land. Haor water arriving after harvest does not count. River level above danger is supporting evidence only.
 - Waterlogging from local rain is recorded but not counted.
 - A lack of news is not evidence of no flood.
@@ -263,7 +263,7 @@ A source that cannot be reached gets `notes: not accessible` with the reason.
 
 - [ ] **Step 2: Write `docs/data_request.md`**
 
-A draft letter asking BWDB for daily water levels at stations in the three districts, 15 March to 31 May, 2000–2026. **The user sends it**; do not send it. Start this early, since the reply time is unknown.
+A draft letter asking BWDB for daily water levels at stations in the three districts, 15 March to 15 May, 2000–2026. **The user sends it**; do not send it. Start this early, since the reply time is unknown.
 
 - [ ] **Step 3: Tell the user** which sources need an account, a fee or a request. Wait for nothing else; continue with what is open.
 

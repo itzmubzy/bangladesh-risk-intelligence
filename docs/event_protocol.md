@@ -5,7 +5,7 @@ Fixed before any evidence is compiled.
 ## Rules
 
 - **Do not look up rainfall or forecast data while compiling evidence, and do not date an onset from a mention of rain.**
-- Districts: `Sunamganj`, `Netrokona`, `Habiganj`. Season: 15 March to 31 May. Years: 2000–2019 and 2021–2026.
+- Districts: `Sunamganj`, `Netrokona`, `Habiganj`. Season: 15 March to 15 May (changed from 31 May after the pilot; FFWC's 2019 and 2020 reports define the pre-monsoon this way). Years: 2000–2019 and 2021–2026.
 - A flood is flash-flood water entering **unharvested** Boro land. Haor water arriving after harvest does not count. River level above danger is supporting evidence only.
 - Waterlogging from local rain is recorded but not counted.
 - A lack of news is not evidence of no flood. A publication date is not an onset date.
@@ -21,7 +21,17 @@ Fixed before any evidence is compiled.
 
 ## Flood-free seasons
 
-Proof of `no_flood`: satellite views through the season, or a report that explicitly covers pre-harvest Boro in that district. News alone is not enough. A river below danger level is not proof. Once a dated source shows harvest is finished, the rest of the season counts as covered.
+Proof of `no_flood`: satellite views through the season, or a report that explicitly covers pre-harvest Boro in that district. An FFWC annual report stating there was no pre-monsoon flash flood in the north-east is accepted for all three districts (decided after the pilot, with 2014 known to qualify). News alone is not enough. A river below danger level is not proof. Once a dated source shows harvest is finished, the rest of the season counts as covered.
+
+## Satellite water measure
+
+Fixed before the years other than 2010 and 2014 were measured. `study/satellite.py` gives, per district, day and satellite, the share of the district seen clearly and the share of that clear area that is water.
+
+- A view is usable when at least half the district is clear.
+- Baseline: the median water share of the usable views from 10 to 25 March.
+- **New water** is a water share at least 2 percentage points above baseline.
+- A season is flood-free by satellite when no usable view from 26 March to 15 May shows new water, usable views are never more than 10 days apart, and the last one is on or after 10 May.
+- A flood onset range runs from the day after the last usable view without new water to the first usable view with it. New water must appear in two usable views.
 
 ## Regional floods
 

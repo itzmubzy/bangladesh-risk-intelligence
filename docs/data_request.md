@@ -11,7 +11,7 @@ Dear Sir or Madam,
 
 I am preparing a non-commercial research study on early warning of pre-monsoon flash floods that threaten Boro rice in the haor areas of Sunamganj, Netrokona and Habiganj.
 
-I request daily (or finer, if available) water levels for the river stations in these three districts, for 15 March to 31 May of each year from 2000 to 2026, together with for each station:
+I request daily (or finer, if available) water levels for the river stations in these three districts, for 15 March to 15 May of each year from 2000 to 2026, together with for each station:
 
 - the station name, code and location,
 - the datum, danger level and pre-monsoon danger level,

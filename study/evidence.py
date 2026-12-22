@@ -7,6 +7,7 @@ from pathlib import Path
 
 DISTRICTS = ["Sunamganj", "Netrokona", "Habiganj"]
 YEARS = [*range(2000, 2020), *range(2021, 2027)]
+SEASON_END = (5, 15)  # FFWC pre-monsoon; 15 March is the start
 
 CHOICES = {
     "district": set(DISTRICTS),
@@ -75,7 +76,7 @@ def validate(events, seasons, sources):
         if late < early or (end and end < early):
             errors.append(f"{who}: dates out of order")
         if early.year not in YEARS or not all(
-                date(early.year, 3, 15) <= d <= date(early.year, 5, 31) for d in (early, late)):
+                date(early.year, 3, 15) <= d <= date(early.year, *SEASON_END) for d in (early, late)):
             errors.append(f"{who}: onset outside the season")
         dated.append((early, e))
 
@@ -114,11 +115,11 @@ def validate(events, seasons, sources):
             year = int(key[1])
             try:
                 whole = (day(r.get("covered_from")) <= date(year, 3, 15)
-                         and day(r.get("covered_to")) >= date(year, 5, 31))
+                         and day(r.get("covered_to")) >= date(year, *SEASON_END))
             except ValueError:
                 whole = False
             if not whole:
-                errors.append(f"{who}: evidence must cover 15 March to 31 May")
+                errors.append(f"{who}: evidence must cover 15 March to 15 May")
 
     status_of = {(r.get("district"), r.get("year")): r.get("status") for r in seasons}
     for d, e in dated:

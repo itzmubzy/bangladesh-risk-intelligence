@@ -18,7 +18,7 @@ def seasons(**changes):
     return rows
 
 FLOOD = {"status": "flood", "evidence": "S001"}
-DRY = {"status": "no_flood", "evidence": "S001", "covered_from": "2001-03-15", "covered_to": "2001-05-31"}
+DRY = {"status": "no_flood", "evidence": "S001", "covered_from": "2001-03-15", "covered_to": "2001-05-15"}
 
 class Validate(unittest.TestCase):
     def errors(self, events=(), rows=None):
@@ -38,6 +38,9 @@ class Validate(unittest.TestCase):
 
     def test_out_of_season(self):
         self.assertIn("season", self.errors([event(earliest_onset="2017-07-01", latest_onset="2017-07-02")]))
+
+    def test_season_ends_15_may(self):
+        self.assertIn("season", self.errors([event(earliest_onset="2017-05-16", latest_onset="2017-05-17")]))
 
     def test_unknown_source(self):
         self.assertIn("S999", self.errors([event(sources="S999")]))
