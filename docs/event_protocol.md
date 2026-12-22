@@ -55,3 +55,7 @@ Sort by `earliest_onset`; a flood starting within 7 days of the previous one sha
 ## Disclosure
 
 During design, Open-Meteo rainfall totals for Sunamganj and Cherrapunji (25 March to 15 May, 2024–2026) and news of a forecast-based flood warning for April 2026 were seen. No threshold was set from them. While searching sources, some 2010 rainfall figures from an FFWC annual report also appeared on screen; they were not used to date any onset.
+
+## Disclosure added 22 December 2026
+
+The heavy-rain test (`rain_test_protocol.md`) looks at 2024–2026 forecasts and rain. Flood evidence for 2015–2026 has not been compiled yet, so whoever compiles it may have seen that rain.
